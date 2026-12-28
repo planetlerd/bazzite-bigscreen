@@ -3,6 +3,8 @@
 Bazzite reliability with KDE Plasma Bigscreen as the default Desktop Environment. Designed to replace streaming sticks by bringing a true "10 foot interface" to Home Theater PCs.
 
 > **Repository:** [`https://github.com/planetlerd/bazzite-bigscreen`](https://github.com/planetlerd/bazzite-bigscreen)
+>
+> **Image Variant Notice:** This repository and image cover the standard **`bazzite-bigscreen`** build (non-NVIDIA). For NVIDIA GPUs, look for [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia) instead.
 
 ---
 
@@ -56,7 +58,7 @@ Close or force-kill frozen apps and streams from the couch without needing a key
 
 ### Rebase / Image Deployment
 
-The image does not create user accounts on its own (local prototype testing uses a `bazzite` account with password `bazzite`).
+This command targets **`bazzite-bigscreen`** (see [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia) if you are deploying the NVIDIA variant). The image does not create user accounts on its own (local prototype testing uses a `bazzite` account with password `bazzite`).
 
 ```bash
 sudo bootc switch ghcr.io/planetlerd/bazzite-bigscreen:latest
