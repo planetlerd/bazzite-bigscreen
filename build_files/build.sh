@@ -10,7 +10,7 @@ dnf5 install -y \
   kdotool
 
 if [ -d /ctx/system_files ]; then
-  cp -rv /ctx/system_files/. /
+  cp -rv --remove-destination /ctx/system_files/. /
 fi
 
 chmod +x /usr/local/bin/bigscreen-input-exit.py
