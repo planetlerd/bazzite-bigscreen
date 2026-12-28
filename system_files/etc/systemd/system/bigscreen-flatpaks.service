@@ -6,7 +6,7 @@ ConditionPathExists=!/var/lib/bigscreen-flatpaks-installed
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/bigscreen-install-flatpaks.sh
+ExecStart=/usr/bin/bigscreen-install-flatpaks.sh
 ExecStartPost=/usr/bin/touch /var/lib/bigscreen-flatpaks-installed
 
 [Install]

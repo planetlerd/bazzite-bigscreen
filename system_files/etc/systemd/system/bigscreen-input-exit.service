@@ -4,7 +4,7 @@ After=graphical-session.target
 PartOf=graphical-session.target
 
 [Service]
-ExecStart=/usr/local/bin/bigscreen-input-exit.py
+ExecStart=/usr/bin/bigscreen-input-exit.py
 Restart=always
 RestartSec=3
 
