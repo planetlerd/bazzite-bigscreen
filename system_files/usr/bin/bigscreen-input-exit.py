@@ -21,10 +21,14 @@ REMOTE_KILL_SEC = 4.0
 # Protected system processes that must never be force-killed
 PROTECTED_PROCS = {"plasmashell", "kwin_wayland", "systemd", "sddm", "Xwayland", "steam"}
 
+# Notification tag ID so updates replace the active toast cleanly
+NOTIFY_REPLACE_ID = 9910
+
 # Native Linux inotify constants
 IN_CREATE = 0x00000100
 IN_ATTRIB = 0x00000004
 IN_NONBLOCK = 0o4000
+
 
 async def run_cmd(*args: str) -> str:
     proc = await asyncio.create_subprocess_exec(
@@ -35,39 +39,90 @@ async def run_cmd(*args: str) -> str:
     stdout, _ = await proc.communicate()
     return stdout.decode("utf-8", errors="ignore").strip()
 
-async def close_active_window():
-    win_id = await run_cmd("kdotool", "getactivewindow")
-    if win_id:
-        await run_cmd("kdotool", "windowclose", win_id)
 
-async def kill_active_window():
+async def notify(summary: str, body: str = "", expire_ms: int = 2500):
+    args = [
+        "notify-send",
+        "-a",
+        "Bigscreen Input Exit",
+        "-r",
+        str(NOTIFY_REPLACE_ID),
+        "-t",
+        str(expire_ms),
+        summary,
+    ]
+    if body:
+        args.append(body)
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            *args,
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        await proc.communicate()
+    except Exception:
+        pass
+
+
+async def get_active_window_info() -> tuple[str, int | None, str]:
     win_id = await run_cmd("kdotool", "getactivewindow")
     if not win_id:
-        return
+        return "", None, ""
 
     pid_str = await run_cmd("kdotool", "getwindowpid", win_id)
     if not pid_str.isdigit():
-        return
+        return win_id, None, ""
 
     pid = int(pid_str)
     if pid <= 1:
-        return
+        return win_id, pid, ""
 
+    proc_name = ""
     try:
         with open(f"/proc/{pid}/comm", "r") as f:
             proc_name = f.read().strip()
+    except Exception:
+        pass
 
-        # If Steam's UI webhelper is focused, close the window cleanly instead of killing Steam
+    return win_id, pid, proc_name
+
+
+async def close_active_window():
+    win_id, _, proc_name = await get_active_window_info()
+    if not win_id:
+        return
+    await run_cmd("kdotool", "windowclose", win_id)
+    label = proc_name or f"window {win_id}"
+    await notify("Closing Active Window", label, expire_ms=2000)
+
+
+async def kill_active_window():
+    win_id, pid, proc_name = await get_active_window_info()
+    if not win_id or pid is None or pid <= 1:
+        return
+
+    try:
         if proc_name == "steamwebhelper":
             await close_active_window()
             return
 
-        if proc_name not in PROTECTED_PROCS:
-            os.kill(pid, signal.SIGKILL)
+        if proc_name in PROTECTED_PROCS:
+            await notify("Protected Process Skipped", f"{proc_name} (PID {pid})", expire_ms=2500)
+            return
+
+        os.kill(pid, signal.SIGKILL)
+        label = f"{proc_name} (PID {pid})" if proc_name else f"PID {pid}"
+        await notify("Force-Killed Active App", label, expire_ms=2500)
     except Exception:
         pass
 
-async def watch_gamepad(device: evdev.InputDevice):
+
+async def poll_gamepad_path(path: str):
+    """
+    Open gamepad event nodes briefly to read queued EV_KEY events and close
+    between polls so plasma-bigscreen-inputhandler does not treat the controller
+    as suppressed by another persistent process.
+    """
     pressed = set()
     kill_task = None
     killed = False
@@ -79,29 +134,61 @@ async def watch_gamepad(device: evdev.InputDevice):
         await kill_active_window()
 
     try:
-        async for event in device.async_read_loop():
-            if event.type != ecodes.EV_KEY:
+        while True:
+            try:
+                dev = evdev.InputDevice(path)
+            except OSError:
+                await asyncio.sleep(1.0)
                 continue
 
-            if event.value == 1:
-                pressed.add(event.code)
-                if GAMEPAD_CHORD.issubset(pressed) and kill_task is None:
-                    killed = False
-                    kill_task = asyncio.create_task(delayed_kill())
+            try:
+                while True:
+                    events = []
+                    try:
+                        for ev in dev.read():
+                            events.append(ev)
+                    except BlockingIOError:
+                        pass
 
-            elif event.value == 0:
-                if kill_task is not None:
-                    kill_task.cancel()
-                    kill_task = None
-                    if not killed:
-                        await close_active_window()
-                pressed.discard(event.code)
-    except OSError:
-        pass
+                    for event in events:
+                        if event.type != ecodes.EV_KEY:
+                            continue
+
+                        if event.value == 1:
+                            pressed.add(event.code)
+                            if GAMEPAD_CHORD.issubset(pressed) and kill_task is None:
+                                killed = False
+                                kill_task = asyncio.create_task(delayed_kill())
+                                await notify(
+                                    "Select + Start Held",
+                                    f"Release before {GAMEPAD_KILL_SEC:.1f}s to close; hold {GAMEPAD_KILL_SEC:.1f}s to force-kill",
+                                    expire_ms=2600,
+                                )
+
+                        elif event.value == 0:
+                            if kill_task is not None:
+                                kill_task.cancel()
+                                kill_task = None
+                                if not killed:
+                                    await close_active_window()
+                            pressed.discard(event.code)
+
+                    dev.close()
+                    dev = None
+                    await asyncio.sleep(0.05)
+                    dev = evdev.InputDevice(path)
+            except OSError:
+                return
+            finally:
+                if dev is not None:
+                    try:
+                        dev.close()
+                    except Exception:
+                        pass
     finally:
         if kill_task:
             kill_task.cancel()
-        device.close()
+
 
 async def watch_remote(device: evdev.InputDevice):
     close_task = None
@@ -119,8 +206,9 @@ async def watch_remote(device: evdev.InputDevice):
     async def delayed_kill():
         nonlocal action_taken
         await asyncio.sleep(REMOTE_KILL_SEC)
-        action_taken = True
-        await kill_active_window()
+        if not action_taken:
+            action_taken = True
+            await kill_active_window()
 
     try:
         async for event in device.async_read_loop():
@@ -132,6 +220,11 @@ async def watch_remote(device: evdev.InputDevice):
                 action_taken = False
                 close_task = asyncio.create_task(delayed_close())
                 kill_task = asyncio.create_task(delayed_kill())
+                await notify(
+                    "Back / Exit Held",
+                    f"Hold {REMOTE_CLOSE_SEC:.1f}s to close window; hold {REMOTE_KILL_SEC:.1f}s to force-kill",
+                    expire_ms=4100,
+                )
 
             elif event.value == 0 and event.code == active_key:
                 if close_task:
@@ -150,6 +243,7 @@ async def watch_remote(device: evdev.InputDevice):
             kill_task.cancel()
         device.close()
 
+
 def try_attach_device(path: str, active_paths: set):
     if path in active_paths or not path.startswith("/dev/input/event"):
         return
@@ -163,8 +257,9 @@ def try_attach_device(path: str, active_paths: set):
 
         caps = dev.capabilities().get(ecodes.EV_KEY, [])
         if ecodes.BTN_START in caps and ecodes.BTN_SELECT in caps:
+            dev.close()
             active_paths.add(path)
-            task = asyncio.create_task(watch_gamepad(dev))
+            task = asyncio.create_task(poll_gamepad_path(path))
             task.add_done_callback(lambda _: active_paths.discard(path))
         elif any(k in caps for k in REMOTE_BACK_KEYS):
             active_paths.add(path)
@@ -174,6 +269,7 @@ def try_attach_device(path: str, active_paths: set):
             dev.close()
     except Exception:
         pass
+
 
 async def main():
     active_paths = set()
@@ -195,7 +291,7 @@ async def main():
         while idx < len(data):
             _, _, _, name_len = struct.unpack_from("iIII", data, idx)
             idx += 16
-            name = data[idx:idx + name_len].rstrip(b"\x00").decode("utf-8", errors="ignore")
+            name = data[idx : idx + name_len].rstrip(b"\x00").decode("utf-8", errors="ignore")
             idx += name_len
             if name.startswith("event"):
                 path = f"/dev/input/{name}"
@@ -207,6 +303,7 @@ async def main():
     finally:
         loop.remove_reader(fd)
         os.close(fd)
+
 
 if __name__ == "__main__":
     asyncio.run(main())
