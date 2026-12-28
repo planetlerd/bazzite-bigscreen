@@ -17,15 +17,11 @@ if [ -d /ctx/system_files ]; then
     cp -rv /ctx/system_files/etc/. /etc/
   fi
 
-  if [ -d /ctx/system_files/usr/bin ]; then
-    cp -rv /ctx/system_files/usr/bin/. "${bin_dir}/"
-  fi
-
-  if [ -d /ctx/system_files/usr/share/applications ]; then
-    mkdir -p /usr/share/applications
-    cp -rv /ctx/system_files/usr/share/applications/. /usr/share/applications/
+  if [ -d /ctx/system_files/usr ]; then
+    cp -rv /ctx/system_files/usr/. /usr/
   fi
 fi
 
 chmod +x "${bin_dir}/bigscreen-input-exit.py" "${bin_dir}/bigscreen-install-flatpaks.sh"
-systemctl enable bigscreen-input-exit.service bigscreen-flatpaks.service
+systemctl enable bigscreen-flatpaks.service
+systemctl --global enable bigscreen-input-exit.service
