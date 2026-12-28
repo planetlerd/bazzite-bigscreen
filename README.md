@@ -6,25 +6,16 @@ Bazzite reliability with KDE Plasma Bigscreen as the default Desktop Environment
 
 ---
 
-## Highlights
-
-* **KDE Plasma Bigscreen Default:** Boots directly into a living-room-friendly 10-foot interface designed for controllers and media remotes rather than desktop pointing devices.
-* **Bazzite Foundation:** Built on an immutable Fedora-based gaming and HTPC base for reliable updates and rollbacks.
-* **Dual Force-Kill Shortcuts:** Recover from frozen apps, streams, or games without getting off the couch using either a gamepad chord or a remote long-press.
-* **Ready-to-Stream Media Stack:** Comes preloaded with self-hosted/media Flatpaks and streaming webapps out of the box.
-
----
-
 ## Preloaded Media & Streaming
+
+The image comes ready to go with Flatpaks and webapps preconfigured for living-room playback:
 
 ### Preloaded Flatpaks
 
-| App | Role | Notes |
-| :--- | :--- | :--- |
-| **Jellyfin** | Self-hosted media client | Stream personal libraries from a Jellyfin server |
-| **Plex** | Media client & server support | Access Plex libraries and media services |
-| **VacuumTube** | Living-room YouTube client | TV-style interface with ad blocking and casting support |
-| **Kodi** | Home theater media center | Full HTPC media hub with add-on and library support |
+* **Jellyfin** — Self-hosted media client
+* **Plex** — Media server & streaming client
+* **VacuumTube** — Living-room YouTube client with built-in ad blocking and casting support
+* **Kodi** — Open-source home theater media center
 
 ### Preconfigured Webapps
 
@@ -40,22 +31,35 @@ Bazzite reliability with KDE Plasma Bigscreen as the default Desktop Environment
 
 ---
 
-## Controls & Force-Kill Shortcuts
+## Window Close & Force-Kill Shortcuts
 
-Both a controller combination and a media remote long-press **force-kill** the active foreground application so a hung stream or game never locks up your living-room session:
+An `evdev` input daemon (`asyncio` + `inotify` hot-plugging on `/dev/input/event*`) monitors gamepads and media remotes (`KEY_BACK`, `KEY_EXIT`) and uses `kdotool` plus `/proc/<pid>/comm` checks to close or force-kill (`SIGKILL`) the active foreground window without needing a keyboard or mouse.
 
-| Input | Action | Behavior & Notes |
+### Gamepad (`BTN_SELECT` + `BTN_START`)
+
+| Hold Duration | Action | Behavior |
 | :--- | :--- | :--- |
-| **Select + Start (Hold)** | Force-kill active foreground app | Gamepad combo for immediately closing frozen apps or games |
-| **Remote Back (Hold 2.5s)** | Force-kill active foreground app | Holding for **2.5 seconds** prevents accidental short-press exits |
+| **Released before 2.5s** | Graceful close | Cancels the kill timer and runs `kdotool windowclose` on the active window |
+| **Held for 2.5s** (`GAMEPAD_KILL_SEC`) | Force-kill (`SIGKILL`) | Terminates the active window's PID unless protected (`steamwebhelper` falls back to `windowclose`) |
+
+### Media Remote (`KEY_BACK` / `KEY_EXIT`)
+
+| Hold Duration | Action | Behavior |
+| :--- | :--- | :--- |
+| **Released before 1.5s** | No action | Timers cancel on key release |
+| **Held for 1.5s** (`REMOTE_CLOSE_SEC`) | Graceful close | Runs `kdotool windowclose` on the active window |
+| **Held for 4.0s** (`REMOTE_KILL_SEC`) | Force-kill (`SIGKILL`) | Intended escalation to `kill_active_window()` (note: currently gated by `if not action_taken:` after the `1.5s` close sets `action_taken = True`) |
+
+### Safety & Device Filtering
+
+* **Protected processes:** Never sends `SIGKILL` to `plasmashell`, `kwin_wayland`, `systemd`, `sddm`, `Xwayland`, or `steam`; `steamwebhelper` triggers a clean `windowclose` instead.
+* **Virtual device filter:** Skips input devices whose name contains `"plasma"` or `"virtual"` to avoid duplicate events from `plasma-bigscreen-inputhandler`.
 
 ---
 
 ## Setup & Installation
 
 ### Rebase / Image Deployment
-
-Replace the registry path or tag below if your published container/OSTree image uses a different name or tag:
 
 ```bash
 sudo bootc switch ghcr.io/planetlerd/bazzite-bigscreen:latest
