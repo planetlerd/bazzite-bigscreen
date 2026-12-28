@@ -9,22 +9,16 @@ dnf5 install -y \
   python3-evdev \
   kdotool
 
-bin_dir="/usr/local/bin"
+bin_dir="/usr/bin"
+mkdir -p "${bin_dir}"
 
 if [ -d /ctx/system_files ]; then
   if [ -d /ctx/system_files/etc ]; then
     cp -rv /ctx/system_files/etc/. /etc/
   fi
 
-  if [ -d /ctx/system_files/usr/local/bin ]; then
-    if [ -L /usr/local ]; then
-      mkdir -p /var/usrlocal/bin
-      cp -rv /ctx/system_files/usr/local/bin/. /var/usrlocal/bin/
-      bin_dir="/var/usrlocal/bin"
-    else
-      mkdir -p /usr/local/bin
-      cp -rv /ctx/system_files/usr/local/bin/. /usr/local/bin/
-    fi
+  if [ -d /ctx/system_files/usr/bin ]; then
+    cp -rv /ctx/system_files/usr/bin/. "${bin_dir}/"
   fi
 
   if [ -d /ctx/system_files/usr/share/applications ]; then
