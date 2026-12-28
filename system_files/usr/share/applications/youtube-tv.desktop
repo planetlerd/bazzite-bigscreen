@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=YouTube TV
+Comment=Watch live TV and DVR on YouTube TV
+Exec=xdg-open https://tv.youtube.com
+Icon=youtube-tv
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;

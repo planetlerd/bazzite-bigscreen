@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Disney+
+Comment=Stream Disney, Pixar, Marvel, Star Wars, and National Geographic
+Exec=xdg-open https://www.disneyplus.com
+Icon=disneyplus
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;

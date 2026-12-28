@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Peacock
+Comment=Stream shows, movies, and live sports on Peacock
+Exec=xdg-open https://www.peacocktv.com
+Icon=peacock
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;

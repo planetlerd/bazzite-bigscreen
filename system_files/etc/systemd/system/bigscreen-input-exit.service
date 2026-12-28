@@ -1,0 +1,12 @@
+[Unit]
+Description=Plasma Bigscreen Controller and Remote Close/Kill Listener
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/local/bin/bigscreen-input-exit.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

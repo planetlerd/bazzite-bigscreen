@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Paramount+
+Comment=Stream Paramount+ movies, shows, and live events
+Exec=xdg-open https://www.paramountplus.com
+Icon=paramountplus
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;

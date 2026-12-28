@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Max
+Comment=Stream Max originals, movies, and series
+Exec=xdg-open https://play.max.com
+Icon=max
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;

@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+import asyncio
+import ctypes
+import os
+import signal
+import struct
+import evdev
+from evdev import ecodes
+
+# Controller chords
+GAMEPAD_CHORD = {ecodes.BTN_SELECT, ecodes.BTN_START}
+
+# TV Remote Back/Exit keys (HDMI-CEC, IR, 2.4GHz remotes)
+REMOTE_BACK_KEYS = {ecodes.KEY_BACK, ecodes.KEY_EXIT}
+
+# Hold durations (seconds)
+GAMEPAD_KILL_SEC = 2.5
+REMOTE_CLOSE_SEC = 1.5
+REMOTE_KILL_SEC = 4.0
+
+# Protected system processes that must never be force-killed
+PROTECTED_PROCS = {"plasmashell", "kwin_wayland", "systemd", "sddm", "Xwayland", "steam"}
+
+# Native Linux inotify constants
+IN_CREATE = 0x00000100
+IN_ATTRIB = 0x00000004
+IN_NONBLOCK = 0o4000
+
+async def run_cmd(*args: str) -> str:
+    proc = await asyncio.create_subprocess_exec(
+        *args,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.DEVNULL,
+    )
+    stdout, _ = await proc.communicate()
+    return stdout.decode("utf-8", errors="ignore").strip()
+
+async def close_active_window():
+    win_id = await run_cmd("kdotool", "getactivewindow")
+    if win_id:
+        await run_cmd("kdotool", "windowclose", win_id)
+
+async def kill_active_window():
+    win_id = await run_cmd("kdotool", "getactivewindow")
+    if not win_id:
+        return
+
+    pid_str = await run_cmd("kdotool", "getwindowpid", win_id)
+    if not pid_str.isdigit():
+        return
+
+    pid = int(pid_str)
+    if pid <= 1:
+        return
+
+    try:
+        with open(f"/proc/{pid}/comm", "r") as f:
+            proc_name = f.read().strip()
+
+        # If Steam's UI webhelper is focused, close the window cleanly instead of killing Steam
+        if proc_name == "steamwebhelper":
+            await close_active_window()
+            return
+
+        if proc_name not in PROTECTED_PROCS:
+            os.kill(pid, signal.SIGKILL)
+    except Exception:
+        pass
+
+async def watch_gamepad(device: evdev.InputDevice):
+    pressed = set()
+    kill_task = None
+    killed = False
+
+    async def delayed_kill():
+        nonlocal killed
+        await asyncio.sleep(GAMEPAD_KILL_SEC)
+        killed = True
+        await kill_active_window()
+
+    try:
+        async for event in device.async_read_loop():
+            if event.type != ecodes.EV_KEY:
+                continue
+
+            if event.value == 1:
+                pressed.add(event.code)
+                if GAMEPAD_CHORD.issubset(pressed) and kill_task is None:
+                    killed = False
+                    kill_task = asyncio.create_task(delayed_kill())
+
+            elif event.value == 0:
+                if kill_task is not None:
+                    kill_task.cancel()
+                    kill_task = None
+                    if not killed:
+                        await close_active_window()
+                pressed.discard(event.code)
+    except OSError:
+        pass
+    finally:
+        if kill_task:
+            kill_task.cancel()
+        device.close()
+
+async def watch_remote(device: evdev.InputDevice):
+    close_task = None
+    kill_task = None
+    active_key = None
+    action_taken = False
+
+    async def delayed_close():
+        nonlocal action_taken
+        await asyncio.sleep(REMOTE_CLOSE_SEC)
+        if not action_taken:
+            action_taken = True
+            await close_active_window()
+
+    async def delayed_kill():
+        nonlocal action_taken
+        await asyncio.sleep(REMOTE_KILL_SEC)
+        action_taken = True
+        await kill_active_window()
+
+    try:
+        async for event in device.async_read_loop():
+            if event.type != ecodes.EV_KEY or event.code not in REMOTE_BACK_KEYS:
+                continue
+
+            if event.value == 1 and active_key is None:
+                active_key = event.code
+                action_taken = False
+                close_task = asyncio.create_task(delayed_close())
+                kill_task = asyncio.create_task(delayed_kill())
+
+            elif event.value == 0 and event.code == active_key:
+                if close_task:
+                    close_task.cancel()
+                if kill_task:
+                    kill_task.cancel()
+                close_task = None
+                kill_task = None
+                active_key = None
+    except OSError:
+        pass
+    finally:
+        if close_task:
+            close_task.cancel()
+        if kill_task:
+            kill_task.cancel()
+        device.close()
+
+def try_attach_device(path: str, active_paths: set):
+    if path in active_paths or not path.startswith("/dev/input/event"):
+        return
+    try:
+        dev = evdev.InputDevice(path)
+        name_lower = (dev.name or "").lower()
+        # Skip virtual devices created by plasma-bigscreen-inputhandler to prevent double triggers
+        if "plasma" in name_lower or "virtual" in name_lower:
+            dev.close()
+            return
+
+        caps = dev.capabilities().get(ecodes.EV_KEY, [])
+        if ecodes.BTN_START in caps and ecodes.BTN_SELECT in caps:
+            active_paths.add(path)
+            task = asyncio.create_task(watch_gamepad(dev))
+            task.add_done_callback(lambda _: active_paths.discard(path))
+        elif any(k in caps for k in REMOTE_BACK_KEYS):
+            active_paths.add(path)
+            task = asyncio.create_task(watch_remote(dev))
+            task.add_done_callback(lambda _: active_paths.discard(path))
+        else:
+            dev.close()
+    except Exception:
+        pass
+
+async def main():
+    active_paths = set()
+    for path in evdev.list_devices():
+        try_attach_device(path, active_paths)
+
+    libc = ctypes.CDLL("libc.so.6", use_errno=True)
+    fd = libc.inotify_init1(IN_NONBLOCK)
+    libc.inotify_add_watch(fd, b"/dev/input", IN_CREATE | IN_ATTRIB)
+
+    loop = asyncio.get_running_loop()
+
+    def on_inotify_event():
+        try:
+            data = os.read(fd, 4096)
+        except BlockingIOError:
+            return
+        idx = 0
+        while idx < len(data):
+            _, _, _, name_len = struct.unpack_from("iIII", data, idx)
+            idx += 16
+            name = data[idx:idx + name_len].rstrip(b"\x00").decode("utf-8", errors="ignore")
+            idx += name_len
+            if name.startswith("event"):
+                path = f"/dev/input/{name}"
+                loop.call_later(0.25, try_attach_device, path, active_paths)
+
+    loop.add_reader(fd, on_inotify_event)
+    try:
+        await asyncio.Event().wait()
+    finally:
+        loop.remove_reader(fd)
+        os.close(fd)
+
+if __name__ == "__main__":
+    asyncio.run(main())
