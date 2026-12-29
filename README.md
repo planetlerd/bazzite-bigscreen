@@ -1,4 +1,4 @@
-# Bazzite Bigscreen
+# Bazzite Bigscreen (Testing)
 
 Bazzite reliability with KDE Plasma Bigscreen as the default Desktop Environment. Designed to replace streaming sticks by bringing a true "10 foot interface" to Home Theater PCs.
 
