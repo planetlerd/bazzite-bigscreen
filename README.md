@@ -105,3 +105,12 @@ If you need a traditional desktop environment for system configuration or mainte
 1. Log out of your current Plasma Bigscreen session.
 2. On the login screen, change the Desktop Environment (Session) selector from Plasma Bigscreen to Plasma.
 3. Log back into your user account.
+
+---
+
+## Credits & License
+
+* **Built on [Bazzite](https://github.com)** & **[Universal Blue](https://universal-blue.org)** — Atomic Linux gaming and desktop base image.
+* **Powered by [KDE Plasma Bigscreen](https://plasma-bigscreen.org)** — Open-source 10-foot living-room interface for KDE Plasma.
+
+Licensed under the [Apache License 2.0](LICENSE) — free to use, modify, and share with credit.
