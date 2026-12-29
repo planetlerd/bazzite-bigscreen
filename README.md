@@ -2,9 +2,9 @@
 
 Bazzite reliability with KDE Plasma Bigscreen as the default Desktop Environment. Designed to replace streaming sticks by bringing a true "10 foot interface" to Home Theater PCs.
 
-> **Repository:** [`https://github.com/planetlerd/bazzite-bigscreen`](https://github.com/planetlerd/bazzite-bigscreen)
+> **Repository:** [[`https://github.com/planetlerd/bazzite-bigscreen:testing`](https://github.com/planetlerd/bazzite-bigscreen/tree/testing)]
 >
-> **Image Variant Notice:** This repository and image cover the standard **`bazzite-bigscreen`** build (non-NVIDIA). For NVIDIA GPUs, look for [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia) instead.
+> **Image Variant Notice:** This repository and image cover the standard **`bazzite-bigscreen:testing`** build (non-NVIDIA). For NVIDIA GPUs, look for [`bazzite-bigscreen-nvidia:testing`](https://github.com/planetlerd/bazzite-bigscreen-nvidia/tree/testing) instead.
 
 ---
 
@@ -12,7 +12,7 @@ Bazzite reliability with KDE Plasma Bigscreen as the default Desktop Environment
 
 - **CPU:** x86_64 processor
 - **Memory:** 4GB RAM minimum
-- **GPU:** AMD or Intel GPU (for NVIDIA GPUs, use [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia))
+- **GPU:** AMD or Intel GPU (for NVIDIA GPUs, use [`bazzite-bigscreen-nvidia:testing`](https://github.com/planetlerd/bazzite-bigscreen-nvidia/tree/testing)
 
 ---
 
@@ -66,10 +66,10 @@ Close or force-kill frozen apps and streams from the couch without needing a key
 
 ### Rebase / Image Deployment
 
-This command targets **`bazzite-bigscreen`** (see [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia) if you are deploying the NVIDIA variant). The image does not create user accounts on its own (local prototype testing uses a `bazzite` account with password `bazzite`).
+This command targets **`bazzite-bigscreen:testing`** (see [`bazzite-bigscreen-nvidia:testing`](https://github.com/planetlerd/bazzite-bigscreen-nvidia/tree/testing) if you are deploying the NVIDIA variant). The image does not create user accounts on its own (local prototype testing uses a `bazzite` account with password `bazzite`).
 
 ```bash
-sudo bootc switch ghcr.io/planetlerd/bazzite-bigscreen:latest
+sudo bootc switch ghcr.io/planetlerd/bazzite-bigscreen:testing
 systemctl reboot
 ```
 If you run into issues or want to return to your previous OS image, run:
