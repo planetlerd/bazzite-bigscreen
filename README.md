@@ -6,10 +6,10 @@ Most Linux HTPC setups either drop you onto a traditional mouse-and-keyboard des
 
 ### How It Works Under the Hood
 
-* **Curated Appliance Homescreen:** Ships with a custom wallpaper, cohesive dark theme, and every preloaded Flatpak and streaming webapp already pinned to the top Favorites row—giving you a finished, ready-to-navigate dashboard on first boot.
-* **Hands-Free Atomic Updates:** Powered by Universal Blue and `bootc`, OS images, drivers, and preinstalled Flatpaks update silently in the background and apply cleanly on reboot with zero maintenance—and full rollback protection if anything ever goes wrong.
+* **Curated Appliance Homescreen:** Ships with a custom wallpaper, cohesive dark theme, and every preloaded Flatpak and streaming webapp already pinned to the top Favorites row giving you a finished, ready-to-navigate dashboard on first boot.
+* **Hands-Free Atomic Updates:** Powered by Universal Blue and `bootc`, OS images, drivers, and preinstalled Flatpaks update silently in the background and apply cleanly on reboot with zero maintenance and full rollback protection if anything ever goes wrong.
 * **Zero-Click Couch Boot:** Auto-login is preconfigured out of the box, booting your HTPC straight into the KDE Plasma Bigscreen launcher without needing a keyboard at the login screen.
-* **System-Level Force-Kill Daemon:** A custom background `systemd` service monitors gamepad (`Select + Start`) and media remote (`Back / Exit`) hold durations at the input level—allowing you to cleanly close or force-kill hung apps even if the desktop shell stops responding.
+* **System-Level Force-Kill Daemon:** A custom background `systemd` service monitors gamepad (`Select + Start`) and media remote (`Back / Exit`) hold durations at the input level allowing you to cleanly close or force-kill hung apps even if the desktop shell stops responding.
 * **Firefox Kiosk Webapps:** Preconfigured streaming services are launched via custom `.desktop` entries backed by Bazzite's default Firefox browser, supporting Widevine DRM playback out of the box (up to 1080p depending on provider DRM limits).
 * **TV Remote & HDMI-CEC Ready:** Built-in HDMI-CEC support lets you control the interface with your existing TV remote on compatible HDMI 2.1 hardware or with a USB CEC adapter (such as the Pulse-Eight USB-CEC Adapter).
 
