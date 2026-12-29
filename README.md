@@ -57,7 +57,7 @@ Close or force-kill frozen apps and streams from the couch without needing a key
 | :--- | :--- | :--- |
 | **Released under 1.5s** | No action | Prevents accidental closes or kills on short presses |
 | **Held for 1.5s** | Close active window | Closes the current window |
-| **Held for 4.0s** | Force-kill active app | Intended to force-kill frozen apps *(currently blocked in the script because the 1.5s close already marks the action as handled)* |
+| **Held for 4.0s** | Force-kill active app | Intended to force-kill frozen apps |
 
 ---
 
