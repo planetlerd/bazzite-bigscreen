@@ -10,7 +10,6 @@ Bazzite reliability with KDE Plasma Bigscreen as the default Desktop Environment
 
 ## Hardware Requirements
 
-- **CPU:** x86_64 processor
 - **Memory:** 4GB RAM minimum
 - **GPU:** AMD or Intel GPU (for NVIDIA GPUs, use [`bazzite-bigscreen-nvidia:testing`](https://github.com/planetlerd/bazzite-bigscreen-nvidia/tree/testing)
 
