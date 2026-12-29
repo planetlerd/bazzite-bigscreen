@@ -2,9 +2,23 @@
 
 Bazzite reliability with KDE Plasma Bigscreen as the default Desktop Environment. Designed to replace streaming sticks by bringing a true "10 foot interface" to Home Theater PCs.
 
-> **Repository:** [`https://github.com/planetlerd/bazzite-bigscreen`](https://github.com/planetlerd/bazzite-bigscreen)
->
-> **Image Variant Notice:** This repository and image cover the standard **`bazzite-bigscreen`** build (non-NVIDIA). For NVIDIA GPUs, look for [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia) instead.
+## Why Bazzite Bigscreen?
+
+Most Linux HTPC setups either drop you onto a traditional mouse-and-keyboard desktop or boot straight into a gaming-only interface like Steam Big Picture, leaving streaming apps as an afterthought. At the same time, commercial streaming sticks lock you into ad-heavy interfaces, restrict sideloading, and collect viewing telemetry.
+
+**Bazzite Bigscreen** bridges that gap by combining the atomic, self-updating reliability of **Bazzite (`bazzite:stable`)** with **KDE Plasma Bigscreen**—giving you a true, ad-free "10-foot interface" built for the couch.
+
+### How It Works Under the Hood
+
+* **Zero-Click Couch Boot:** Auto-login is preconfigured out of the box, booting your HTPC straight into the KDE Plasma Bigscreen launcher without needing a keyboard at the login screen.
+* **System-Level Force-Kill Daemon:** A custom background `systemd` service monitors gamepad (`Select + Start`) and media remote (`Back / Exit`) hold durations at the input level—allowing you to cleanly close or force-kill hung apps even if the desktop shell stops responding.
+* **Firefox Kiosk Webapps:** Preconfigured streaming services are launched via custom `.desktop` entries backed by Bazzite's default Firefox browser, supporting Widevine DRM playback out of the box (up to 1080p depending on provider DRM limits).
+* **TV Remote & HDMI-CEC Ready:** Built-in HDMI-CEC support lets you control the interface with your existing TV remote on compatible HDMI 2.1 hardware or with a USB CEC adapter (such as the Pulse-Eight USB-CEC Adapter).
+
+### Living-Room Tips & Expectations
+
+* **First-Time Setup:** To enter Wi-Fi credentials and streaming passwords on day one, connect a temporary USB keyboard, use a mini wireless keyboard/air-mouse remote, or pair your phone via **KDE Connect** (preinstalled).
+* **Navigating Streaming Webapps:** Because the preconfigured streaming services run as web wrappers around each provider's website, navigating inside those apps currently relies on virtual mouse/pointer input rather than native D-pad focus.
 
 ---
 
@@ -65,7 +79,9 @@ Close or force-kill frozen apps and streams from the couch without needing a key
 
 ### Rebase / Image Deployment
 
-This command targets **`bazzite-bigscreen`** (see [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia) if you are deploying the NVIDIA variant).
+> **Repository:** [`https://github.com/planetlerd/bazzite-bigscreen`](https://github.com/planetlerd/bazzite-bigscreen)
+>
+> **Image Variant Notice:** This repository and image cover the standard **`bazzite-bigscreen`** build (non-NVIDIA). For NVIDIA GPUs, look for [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia) instead.
 
 ```bash
 sudo bootc switch ghcr.io/planetlerd/bazzite-bigscreen:latest
