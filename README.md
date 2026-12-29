@@ -6,7 +6,7 @@ Bazzite reliability with KDE Plasma Bigscreen as the default Desktop Environment
 
 Most Linux HTPC setups either drop you onto a traditional mouse-and-keyboard desktop or boot straight into a gaming-only interface like Steam Big Picture, leaving streaming apps as an afterthought. At the same time, commercial streaming sticks lock you into ad-heavy interfaces, restrict sideloading, and collect viewing telemetry.
 
-**Bazzite Bigscreen** bridges that gap by combining the atomic, self-updating reliability of **Bazzite (`bazzite:stable`)** with **KDE Plasma Bigscreen**—giving you a true, ad-free "10-foot interface" built for the couch.
+**Bazzite Bigscreen** bridges that gap by combining the atomic, self-updating reliability of **Bazzite (`bazzite:stable`)** with **KDE Plasma Bigscreen** giving you a true, ad-free "10-foot interface" built for the couch.
 
 ### How It Works Under the Hood
 
@@ -77,11 +77,15 @@ Close or force-kill frozen apps and streams from the couch without needing a key
 
 ## Setup & Installation
 
-### Rebase / Image Deployment
-
 > **Repository:** [`https://github.com/planetlerd/bazzite-bigscreen`](https://github.com/planetlerd/bazzite-bigscreen)
 >
 > **Image Variant Notice:** This repository and image cover the standard **`bazzite-bigscreen`** build (non-NVIDIA). For NVIDIA GPUs, look for [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia) instead.
+
+---
+
+### Rebase / Image Deployment
+
+> Open a terminal and enter the following commands to rebase from your existing operating system to Bazzite Bigscreen:
 
 ```bash
 sudo bootc switch ghcr.io/planetlerd/bazzite-bigscreen:latest
@@ -90,7 +94,7 @@ sudo bootc switch ghcr.io/planetlerd/bazzite-bigscreen:latest
 systemctl reboot
 ```
 
-If you run into issues or want to return to your previous OS image, run:
+> If you run into issues or want to return to your previous OS image, run:
 
 ```bash
 sudo bootc rollback
