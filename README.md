@@ -8,6 +8,14 @@ Bazzite reliability with KDE Plasma Bigscreen as the default Desktop Environment
 
 ---
 
+## Hardware Requirements
+
+- **CPU:** x86_64 processor
+- **Memory:** 4GB RAM minimum
+- **GPU:** AMD or Intel GPU (for NVIDIA GPUs, use [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia))
+
+---
+
 ## Preloaded Media & Streaming
 
 The image comes ready to go with Flatpaks and webapps preconfigured for living-room playback:
@@ -63,3 +71,10 @@ This command targets **`bazzite-bigscreen`** (see [`bazzite-bigscreen-nvidia`](h
 ```bash
 sudo bootc switch ghcr.io/planetlerd/bazzite-bigscreen:latest
 systemctl reboot
+```
+If you run into issues or want to return to your previous OS image, run:
+
+```bash
+sudo bootc rollback
+systemctl reboot
+```
