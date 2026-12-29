@@ -65,7 +65,7 @@ Close or force-kill frozen apps and streams from the couch without needing a key
 
 ### Rebase / Image Deployment
 
-This command targets **`bazzite-bigscreen:testing`** (see [`bazzite-bigscreen-nvidia:testing`](https://github.com/planetlerd/bazzite-bigscreen-nvidia/tree/testing) if you are deploying the NVIDIA variant). The image does not create user accounts on its own (local prototype testing uses a `bazzite` account with password `bazzite`).
+This command targets **`bazzite-bigscreen:testing`** (see [`bazzite-bigscreen-nvidia:testing`](https://github.com/planetlerd/bazzite-bigscreen-nvidia/tree/testing) if you are deploying the NVIDIA variant).
 
 ```bash
 sudo bootc switch ghcr.io/planetlerd/bazzite-bigscreen:testing
