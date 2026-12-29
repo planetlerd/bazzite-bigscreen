@@ -78,3 +78,11 @@ If you run into issues or want to return to your previous OS image, run:
 sudo bootc rollback
 systemctl reboot
 ```
+
+
+### Switching to Standard Desktop
+
+If you need a traditional desktop environment for system configuration or maintenance:
+1. Log out of your current Plasma Bigscreen session.
+2. On the login screen, change the Desktop Environment (Session) selector from Plasma Bigscreen to Plasma.
+3. Log back into your user account.
