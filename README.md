@@ -69,12 +69,17 @@ This command targets **`bazzite-bigscreen`** (see [`bazzite-bigscreen-nvidia`](h
 
 ```bash
 sudo bootc switch ghcr.io/planetlerd/bazzite-bigscreen:latest
+```
+```bash
 systemctl reboot
 ```
+
 If you run into issues or want to return to your previous OS image, run:
 
 ```bash
 sudo bootc rollback
+```
+```bash
 systemctl reboot
 ```
 
