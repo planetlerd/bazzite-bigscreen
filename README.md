@@ -112,7 +112,7 @@ If you need a traditional desktop environment for system configuration or mainte
 
 ## Credits & License
 
-* **Built on [Bazzite](https://github.com)** & **[Universal Blue](https://universal-blue.org)** — Atomic Linux gaming and desktop base image.
+* **Built on [Bazzite](https://bazzite.gg)** & **[Universal Blue](https://universal-blue.org)** — Atomic Linux gaming and desktop base image.
 * **Powered by [KDE Plasma Bigscreen](https://plasma-bigscreen.org)** — Open-source 10-foot living-room interface for KDE Plasma.
 
 Licensed under the [Apache License 2.0](LICENSE) — free to use, modify, and share with credit.
