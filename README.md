@@ -79,7 +79,6 @@ sudo bootc rollback
 systemctl reboot
 ```
 
-
 ### Switching to Standard Desktop
 
 If you need a traditional desktop environment for system configuration or maintenance:
