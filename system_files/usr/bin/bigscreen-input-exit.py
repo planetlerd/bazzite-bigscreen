@@ -13,10 +13,9 @@ GAMEPAD_CHORD = {ecodes.BTN_SELECT, ecodes.BTN_START}
 # TV Remote Back/Exit keys (HDMI-CEC, IR, 2.4GHz remotes)
 REMOTE_BACK_KEYS = {ecodes.KEY_BACK, ecodes.KEY_EXIT}
 
-# Hold durations (seconds)
-GAMEPAD_KILL_SEC = 2.5
-REMOTE_CLOSE_SEC = 1.5
-REMOTE_KILL_SEC = 4.0
+# Unified hold durations (seconds)
+HOLD_CLOSE_SEC = 1.5
+HOLD_KILL_SEC = 3.0
 
 # Protected system processes that must never be force-killed
 PROTECTED_PROCS = {"plasmashell", "kwin_wayland", "systemd", "sddm", "Xwayland", "steam"}
@@ -124,14 +123,24 @@ async def poll_gamepad_path(path: str):
     as suppressed by another persistent process.
     """
     pressed = set()
+    close_task = None
     kill_task = None
+    closed = False
     killed = False
+
+    async def delayed_close():
+        nonlocal closed
+        await asyncio.sleep(HOLD_CLOSE_SEC)
+        if not closed and not killed:
+            closed = True
+            await close_active_window()
 
     async def delayed_kill():
         nonlocal killed
-        await asyncio.sleep(GAMEPAD_KILL_SEC)
-        killed = True
-        await kill_active_window()
+        await asyncio.sleep(HOLD_KILL_SEC)
+        if not killed:
+            killed = True
+            await kill_active_window()
 
     try:
         while True:
@@ -156,22 +165,26 @@ async def poll_gamepad_path(path: str):
 
                         if event.value == 1:
                             pressed.add(event.code)
-                            if GAMEPAD_CHORD.issubset(pressed) and kill_task is None:
+                            if GAMEPAD_CHORD.issubset(pressed) and close_task is None and kill_task is None:
+                                closed = False
                                 killed = False
+                                close_task = asyncio.create_task(delayed_close())
                                 kill_task = asyncio.create_task(delayed_kill())
                                 await notify(
                                     "Select + Start Held",
-                                    f"Release before {GAMEPAD_KILL_SEC:.1f}s to close; hold {GAMEPAD_KILL_SEC:.1f}s to force-kill",
-                                    expire_ms=2600,
+                                    f"Hold {HOLD_CLOSE_SEC:.1f}s to close window; hold {HOLD_KILL_SEC:.1f}s to force-kill",
+                                    expire_ms=3100,
                                 )
 
                         elif event.value == 0:
-                            if kill_task is not None:
-                                kill_task.cancel()
-                                kill_task = None
-                                if not killed:
-                                    await close_active_window()
                             pressed.discard(event.code)
+                            if not GAMEPAD_CHORD.issubset(pressed):
+                                if close_task is not None:
+                                    close_task.cancel()
+                                    close_task = None
+                                if kill_task is not None:
+                                    kill_task.cancel()
+                                    kill_task = None
 
                     dev.close()
                     dev = None
@@ -186,6 +199,8 @@ async def poll_gamepad_path(path: str):
                     except Exception:
                         pass
     finally:
+        if close_task:
+            close_task.cancel()
         if kill_task:
             kill_task.cancel()
 
@@ -194,20 +209,21 @@ async def watch_remote(device: evdev.InputDevice):
     close_task = None
     kill_task = None
     active_key = None
-    action_taken = False
+    closed = False
+    killed = False
 
     async def delayed_close():
-        nonlocal action_taken
-        await asyncio.sleep(REMOTE_CLOSE_SEC)
-        if not action_taken:
-            action_taken = True
+        nonlocal closed
+        await asyncio.sleep(HOLD_CLOSE_SEC)
+        if not closed and not killed:
+            closed = True
             await close_active_window()
 
     async def delayed_kill():
-        nonlocal action_taken
-        await asyncio.sleep(REMOTE_KILL_SEC)
-        if not action_taken:
-            action_taken = True
+        nonlocal killed
+        await asyncio.sleep(HOLD_KILL_SEC)
+        if not killed:
+            killed = True
             await kill_active_window()
 
     try:
@@ -217,13 +233,14 @@ async def watch_remote(device: evdev.InputDevice):
 
             if event.value == 1 and active_key is None:
                 active_key = event.code
-                action_taken = False
+                closed = False
+                killed = False
                 close_task = asyncio.create_task(delayed_close())
                 kill_task = asyncio.create_task(delayed_kill())
                 await notify(
                     "Back / Exit Held",
-                    f"Hold {REMOTE_CLOSE_SEC:.1f}s to close window; hold {REMOTE_KILL_SEC:.1f}s to force-kill",
-                    expire_ms=4100,
+                    f"Hold {HOLD_CLOSE_SEC:.1f}s to close window; hold {HOLD_KILL_SEC:.1f}s to force-kill",
+                    expire_ms=3100,
                 )
 
             elif event.value == 0 and event.code == active_key:
@@ -307,3 +324,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
