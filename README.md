@@ -20,13 +20,6 @@ Most Linux HTPC setups either drop you onto a traditional mouse-and-keyboard des
 
 ---
 
-## Hardware Requirements
-
-- **Memory:** 4GB RAM minimum
-- **GPU:** AMD or Intel GPU (for NVIDIA GPUs, use [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia))
-
----
-
 ## Preloaded Media & Streaming
 
 The image comes ready to go with Flatpaks and webapps preconfigured for living-room playback:
@@ -61,6 +54,18 @@ Dismiss or terminate unresponsive software right from your seat with zero extra 
 * **Released under 1.5s** — **No action**: Ignores brief presses to avoid unintended exits.
 * **Held for 1.5s** — **Close active window**: Requests a graceful exit for the focused app.
 * **Held for 3.0s** — **Force-kill active app**: Immediately terminates frozen software or games.
+
+---
+
+## Hardware Requirements
+
+Based on [upstream Bazzite system requirements](https://docs.bazzite.gg/Gaming/Hardware_compatibility_for_gaming/):
+
+- **Architecture & Firmware:** 64-bit (`x86_64`) with UEFI enabled (CSM/Legacy BIOS is unsupported)
+- **Processor:** 2GHz quad-core CPU or better
+- **Memory:** 8GB RAM minimum
+- **Graphics:** AMD or Intel GPU with Vulkan 1.3+ support (for NVIDIA GPUs, use [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia))
+- **Storage:** 64GB free space on an internal SSD (GPT partitioned)
 
 ---
 
