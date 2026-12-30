@@ -1,0 +1,8 @@
+# Wake from USB dongles, remotes, and keyboards
+ACTION=="add", SUBSYSTEM=="usb", ATTR{bInterfaceClass}=="03", TEST=="../power/wakeup", ATTR{../power/wakeup}="enabled"
+
+# Wake from Bluetooth controllers
+ACTION=="add", SUBSYSTEM=="bluetooth", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"
+
+# Keep USB ports powered during sleep
+ACTION=="add", SUBSYSTEM=="pci", DRIVER=="xhci_hcd", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"

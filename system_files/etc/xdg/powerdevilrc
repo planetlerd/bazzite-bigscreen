@@ -1,0 +1,9 @@
+[AC][Display]
+DimDisplayIdleTimeoutSec=300
+DimDisplayWhenIdle=true
+TurnOffDisplayIdleTimeoutSec=900
+TurnOffDisplayWhenIdle=true
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=1
+AutoSuspendIdleTimeoutSec=3600
