@@ -54,22 +54,13 @@ The image comes ready to go with Flatpaks and webapps preconfigured for living-r
 
 ## Controls & Force-Kill Shortcuts
 
-Close or force-kill frozen apps and streams from the couch without needing a keyboard or mouse. Core desktop and session processes are protected from being force-killed.
+Dismiss or terminate unresponsive software right from your seat with zero extra peripherals. Core desktop components remain shielded from accidental termination.
 
-### Gamepad (Select + Start)
+### Gamepad (`Select + Start`) & Media Remote (`Back / Exit`)
 
-| Hold Duration | Action | Notes |
-| :--- | :--- | :--- |
-| **Released under 2.5s** | Close active window | Closes the current window cleanly |
-| **Held for 2.5s** | Force-kill active app | Immediately force-kills hung apps or games |
-
-### Media Remote (Back / Exit)
-
-| Hold Duration | Action | Notes |
-| :--- | :--- | :--- |
-| **Released under 1.5s** | No action | Prevents accidental closes or kills on short presses |
-| **Held for 1.5s** | Close active window | Closes the current window |
-| **Held for 4.0s** | Force-kill active app | Intended to force-kill frozen apps |
+* **Released under 1.5s** — **No action**: Ignores brief presses to avoid unintended exits.
+* **Held for 1.5s** — **Close active window**: Requests a graceful exit for the focused app.
+* **Held for 3.0s** — **Force-kill active app**: Immediately terminates frozen software or games.
 
 ---
 
