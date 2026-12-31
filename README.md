@@ -1,12 +1,12 @@
-# Bazzite Bigscreen
+# bTV
 
-**Turn any HTPC into a zero-maintenance, ad-free streaming and gaming console.**
+**Turn any HTPC into a zero-maintenance streaming and gaming console.**
 
 Most Linux HTPC setups drop you onto a traditional mouse-and-keyboard desktop or boot straight into a gaming-only UI like Steam Big Picture, leaving streaming apps as an afterthought. Meanwhile, commercial streaming sticks lock you into ad-heavy interfaces, restrict sideloading, and track your viewing habits.
 
-**Bazzite Bigscreen** bridges that gap by combining the atomic, self-updating reliability of [**Bazzite (`bazzite:stable`)**](https://bazzite.gg) with [**KDE Plasma Bigscreen**](https://plasma-bigscreen.org), giving you a true, ad-free 10-foot interface built for the couch.
+**bTV** bridges that gap by combining the atomic, self-updating reliability of [**Bazzite (`bazzite:stable`)**](https://bazzite.gg) with [**KDE Plasma Bigscreen**](https://plasma-bigscreen.org), giving you a true, ad-free 10-foot interface built for the couch.
 
-> **GPU Notice:** This repository builds the standard **`bazzite-bigscreen`** image for **AMD and Intel GPUs**. If your HTPC uses an NVIDIA GPU, use [**`bazzite-bigscreen-nvidia`**](https://github.com/planetlerd/bazzite-bigscreen-nvidia) instead.
+> **GPU Notice:** This repository builds the standard **`btv`** image for **AMD and Intel GPUs**. If your HTPC uses an NVIDIA GPU, use [**`btv-nvidia`**](https://github.com/planetlerd/btv-nvidia) instead.
 
 [Key Features](#key-features) • [Preloaded Apps](#preloaded-apps--streaming) • [Controls](#controls--shortcuts) • [Requirements](#hardware-requirements) • [Installation](#installation--usage)
 
@@ -82,7 +82,7 @@ Based on [upstream Bazzite system requirements](https://docs.bazzite.gg/Gaming/H
 | **Architecture & Firmware** | 64-bit (`x86_64`) with **UEFI** enabled *(CSM/Legacy BIOS is unsupported)* |
 | **Processor** | 2GHz quad-core CPU or better |
 | **Memory** | 8GB RAM minimum |
-| **Graphics** | AMD or Intel GPU with Vulkan 1.3+ *(for NVIDIA, use [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia))* |
+| **Graphics** | AMD or Intel GPU with Vulkan 1.3+ *(for NVIDIA, use [`btv-nvidia`](https://github.com/planetlerd/btv-nvidia))* |
 | **Storage** | 64GB free space on an internal **GPT-partitioned** SSD |
 
 ---
@@ -94,7 +94,7 @@ Based on [upstream Bazzite system requirements](https://docs.bazzite.gg/Gaming/H
 Open a terminal on an existing Bazzite or Fedora Atomic installation and switch to the image:
 
 ```bash
-sudo bootc switch ghcr.io/planetlerd/bazzite-bigscreen:latest
+sudo bootc switch ghcr.io/planetlerd/btv:latest
 systemctl reboot
 ```
 

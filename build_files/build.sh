@@ -75,20 +75,20 @@ gtk-update-icon-cache -f /usr/share/icons/hicolor || true
 
 # Make custom helper scripts and systemd sleep hooks executable
 chmod +x \
-  "${bin_dir}/bigscreen-force-close.py" \
-  "${bin_dir}/bigscreen-webapp-pointer.py" \
-  "${bin_dir}/bigscreen-steam-handoff.py" \
-  "${bin_dir}/bigscreen-av-settings.sh" \
-  "${bin_dir}/bigscreen-configure-autologin.sh" \
-  "${bin_dir}/bigscreen-install-flatpaks.sh" \
-  "${bin_dir}/bigscreen-cec-power.sh" \
-  "${bin_dir}/bigscreen-launch-webapp.sh" \
-  "/usr/lib/systemd/system-sleep/bigscreen-cec-sleep"
+  "${bin_dir}/btv-force-close.py" \
+  "${bin_dir}/btv-webapp-pointer.py" \
+  "${bin_dir}/btv-steam-handoff.py" \
+  "${bin_dir}/btv-av-settings.sh" \
+  "${bin_dir}/btv-configure-autologin.sh" \
+  "${bin_dir}/btv-install-flatpaks.sh" \
+  "${bin_dir}/btv-cec-power.sh" \
+  "${bin_dir}/btv-launch-webapp.sh" \
+  "/usr/lib/systemd/system-sleep/btv-cec-sleep"
 
 # Enable system and user services
-systemctl enable bigscreen-configure-autologin.service
-systemctl enable bigscreen-install-flatpaks.service
-systemctl enable bigscreen-cec-boot.service
-systemctl --global enable bigscreen-force-close.service
-systemctl --global enable bigscreen-webapp-pointer.service
-systemctl --global enable bigscreen-steam-handoff.service
+systemctl enable btv-configure-autologin.service
+systemctl enable btv-install-flatpaks.service
+systemctl enable btv-cec-boot.service
+systemctl --global enable btv-force-close.service
+systemctl --global enable btv-webapp-pointer.service
+systemctl --global enable btv-steam-handoff.service
