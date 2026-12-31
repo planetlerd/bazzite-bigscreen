@@ -1,6 +1,6 @@
 # Bazzite Bigscreen
 
-**Turn any HTPC into a zero-maintenance, ad-free streaming and gaming console.**
+**Turn any HTPC into a zero-maintenance streaming and gaming console.**
 
 Most Linux HTPC setups drop you onto a traditional mouse-and-keyboard desktop or boot straight into a gaming-only UI like Steam Big Picture, leaving streaming apps as an afterthought. Meanwhile, commercial streaming sticks lock you into ad-heavy interfaces, restrict sideloading, and track your viewing habits.
 
