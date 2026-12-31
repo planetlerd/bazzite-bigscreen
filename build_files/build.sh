@@ -35,9 +35,14 @@ glib-compile-schemas /usr/share/glib-2.0/schemas
 cp -f /usr/share/icons/hicolor/scalable/places/bazzite-logo.svg \
   /usr/share/plasma/look-and-feel/org.kde.plasma.bigscreen/contents/splash/images/logo-big.svg
 
-# Pre-blur the login wallpaper so plasmalogin displays a blurred convergence background
+# Pre-blur convergence.jxl in place so both plasmalogin and Plasma Bigscreen use it
 if [ -f /usr/share/wallpapers/convergence.jxl ]; then
-  magick /usr/share/wallpapers/convergence.jxl -blur 0x24 /usr/share/wallpapers/convergence-blurred.png
+  if magick /usr/share/wallpapers/convergence.jxl -blur 0x24 /usr/share/wallpapers/convergence-blurred.jxl 2>/dev/null; then
+    mv -f /usr/share/wallpapers/convergence-blurred.jxl /usr/share/wallpapers/convergence.jxl
+  else
+    magick /usr/share/wallpapers/convergence.jxl -blur 0x24 /usr/share/wallpapers/convergence-blurred.png
+    echo "WARNING: ImageMagick could not encode JXL; created /usr/share/wallpapers/convergence-blurred.png instead."
+  fi
 fi
 
 # Fetch full-color SVG icons for preconfigured streaming webapps
