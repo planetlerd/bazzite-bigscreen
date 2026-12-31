@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Steam Big Picture
+Comment=Launch Steam directly in Big Picture mode
+Exec=steam -gamepadui %U
+Icon=steam
+Terminal=false
+Type=Application
+Categories=Game;
+StartupNotify=true

@@ -141,3 +141,13 @@ icon=twitch
 name=Twitch
 startupNotify=false
 storageId=bigscreen-webapp-twitch.desktop
+
+[Favs][14]
+categories=Game
+comment=Launch Steam directly in Big Picture mode
+desktopPath=/usr/share/applications/btv-steam.desktop
+entryPath=/usr/local/bin/btv-steam-launch.sh
+icon=steam
+name=Steam
+startupNotify=false
+storageId=btv-steam.desktop
