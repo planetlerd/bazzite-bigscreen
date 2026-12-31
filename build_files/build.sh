@@ -38,28 +38,35 @@ cp -f /usr/share/icons/hicolor/scalable/places/bazzite-logo.svg \
 icon_dir="/usr/share/icons/hicolor/scalable/apps"
 mkdir -p "${icon_dir}"
 
-# Map local icon name -> dashboard-icons slug : simple-icons fallback slug
+# Map local icon name -> dashboard-icons slug : selfhst-icons fallback slug
 declare -A WEBAPP_ICONS=(
-  ["apple-tv"]="apple-tv:appletv"
-  ["disney-plus"]="disney-plus:disneyplus"
-  ["hbo-max"]="max:hbo"
+  ["apple-tv"]="apple-tv-plus:apple-tv"
+  ["disney-plus"]="disney-plus:disney-plus"
+  ["hbo-max"]="max:max"
   ["hulu"]="hulu:hulu"
   ["netflix"]="netflix:netflix"
-  ["paramount-plus"]="paramount-plus:paramountplus"
+  ["paramount-plus"]="paramount-plus:paramount-plus"
   ["peacock"]="peacock:peacock"
-  ["prime-video"]="prime-video:primevideo"
+  ["prime-video"]="prime-video:prime-video"
   ["twitch"]="twitch:twitch"
   ["youtube"]="youtube:youtube"
-  ["youtube-tv"]="youtube-tv:youtubetv"
+  ["youtube-tv"]="youtube-tv:youtube-tv"
 )
 
+cdn_host="cdn.jsdelivr.net"
+dash_repo="gh/homarr-labs/dashboard-icons/svg"
+selfhst_repo="gh/selfhst/icons/svg"
+
 for icon_name in "${!WEBAPP_ICONS[@]}"; do
-  IFS=":" read -r dash_slug simple_slug <<< "${WEBAPP_ICONS[$icon_name]}"
+  IFS=":" read -r dash_slug selfhst_slug <<< "${WEBAPP_ICONS[$icon_name]}"
   target="${icon_dir}/${icon_name}.svg"
 
-  # Try Homarr Dashboard Icons (full-color SVG) first, then fall back to Simple Icons CDN
-  if ! curl -fsSL "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/${dash_slug}.svg" -o "${target}"; then
-    curl -fsSL "https://cdn.simpleicons.org/${simple_slug}" -o "${target}"
+  dash_url="https://${cdn_host}/${dash_repo}/${dash_slug}.svg"
+  selfhst_url="https://${cdn_host}/${selfhst_repo}/${selfhst_slug}.svg"
+
+  # Try Homarr Dashboard Icons first, then fall back to selfh.st icons (no 403 trademark blocks)
+  if ! curl -fsSL "${dash_url}" -o "${target}"; then
+    curl -fsSL "${selfhst_url}" -o "${target}"
   fi
 done
 
