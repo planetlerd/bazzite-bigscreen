@@ -8,6 +8,8 @@ Most Linux HTPC setups drop you onto a traditional mouse-and-keyboard desktop or
 
 > **GPU Notice:** This repository builds the standard **`bazzite-bigscreen`** image for **AMD and Intel GPUs**. If your HTPC uses an NVIDIA GPU, use [**`bazzite-bigscreen-nvidia`**](https://github.com/planetlerd/bazzite-bigscreen-nvidia) instead.
 
+[Key Features](#key-features) • [Preloaded Apps](#preloaded-apps--streaming) • [Controls](#controls--force-close-shortcuts) • [Requirements](#hardware-requirements) • [Installation](#installation--usage)
+
 ---
 
 ## Key Features
@@ -19,8 +21,8 @@ Most Linux HTPC setups drop you onto a traditional mouse-and-keyboard desktop or
 * **Smart Audio Routing:** Custom WirePlumber rules automatically prioritize HDMI/DisplayPort audio over analog jacks and handle hotplugging safely without blasting headphones at 100% volume.
 
 ### Seamless Gaming & App Control
-* **Automatic Steam Controller Handoff:** A background daemon suspends Plasma Bigscreen's gamepad bindings and Guide/Home overlay while Steam Big Picture or a game is focused, giving Steam Input exclusive control and restoring couch navigation when you exit.
-* **Input-Level Force-Kill Daemon:** Monitors gamepad (`Select + Start`) and media remote (`Back / Exit`) holds directly via Linux `evdev` so you can close or kill frozen apps even if the desktop shell stops responding.
+* **Automatic Steam Controller Handoff:** Suspends Plasma Bigscreen's gamepad bindings and Guide/Home overlay while Steam Big Picture or a game is focused, giving Steam Input exclusive control and restoring couch navigation when you exit.
+* **Input-Level Force-Close Daemon:** Monitors gamepad (`Select + Start`) and media remote (`Back / Exit`) holds directly via Linux `evdev` so you can close or force-close frozen apps even if the desktop shell stops responding.
 
 ### Zero-Maintenance Reliability
 * **Hands-Free Atomic Updates:** Powered by [Universal Blue](https://universal-blue.org) and `bootc`, OS images, drivers, and Flatpaks update silently in the background and apply on reboot with full rollback protection.
@@ -32,21 +34,21 @@ Most Linux HTPC setups drop you onto a traditional mouse-and-keyboard desktop or
 
 Everything below is either preconfigured out of the box or automatically installed in the background once you connect to the internet on first boot:
 
-### Native Living-Room Apps (Full D-Pad & Remote Support)
+### Native Living-Room Apps *(Full D-Pad & Remote Support)*
 * **YouTube** *(via VacuumTube — ad-free living-room UI with casting)*
 * **Jellyfin** *(Self-hosted media client)*
 * **Plex** *(Media server & streaming client)*
 * **Kodi** *(Open-source home theater media center)*
 
-### Preconfigured Webapps (Firefox Kiosk Mode)
+### Preconfigured Webapps *(Firefox Kiosk Mode)*
 * **Video:** Netflix, Prime Video, Disney+, Hulu, HBO Max, Paramount+, Peacock, Apple TV
 * **Live & Gaming:** YouTube TV, Twitch
 
 ---
 
-## Controls & Force-Kill Shortcuts
+## Controls & Force-Close Shortcuts
 
-Close or terminate unresponsive apps right from the couch without touching a keyboard. Core session components (`plasmashell`, `kwin_wayland`, `plasmalogin`, `steam`, etc.) are protected from accidental termination.
+Close or exit unresponsive apps right from the couch without touching a keyboard. Core session components (`plasmashell`, `kwin_wayland`, `plasmalogin`, `steam`, etc.) are protected from accidental closure.
 
 ### Gamepad (`Select + Start`) & Media Remote (`Back / Exit`)
 
@@ -54,15 +56,7 @@ Close or terminate unresponsive apps right from the couch without touching a key
 | :--- | :--- | :--- |
 | **Under 1.5s** | **No action** | Ignores brief presses to prevent accidental exits. |
 | **1.5s** | **Close active window** | Requests a graceful window close (`kdotool windowclose`). |
-| **3.0s** | **Force-close active app** | Immediately terminates (`SIGKILL`) frozen software or games. |
-
----
-
-## First-Time Setup & Living-Room Tips
-
-* **Initial Login & Wi-Fi:** On first boot, connect a temporary USB keyboard, a mini wireless air-mouse remote, or pair your phone via **KDE Connect** (preinstalled) to enter Wi-Fi credentials and sign into your streaming accounts. Once online, `bigscreen-install-flatpaks.service` automatically installs VacuumTube, Jellyfin, Plex, and Kodi.
-* **Navigating Webapps:** Native apps (VacuumTube, Jellyfin, Plex, Kodi, Steam) support full D-pad/remote navigation. Because streaming webapps wrap each provider's website, navigating inside them requires a pointer (use a gamepad's right analog stick or an air-mouse remote).
-* **Wake-from-Sleep:** To wake your HTPC using a Bluetooth controller, wireless dongle, or HDMI-CEC adapter, enable **Wake on USB / Resume by USB Device** in your motherboard's UEFI/BIOS settings.
+| **3.0s** | **Force-close active app** | Immediately ends (`SIGKILL`) frozen software or games. |
 
 ---
 
@@ -82,7 +76,7 @@ Based on [upstream Bazzite system requirements](https://docs.bazzite.gg/Gaming/H
 
 ## Installation & Usage
 
-### Rebasing from Bazzite or Fedora Atomic
+### 1. Rebase from Bazzite or Fedora Atomic
 
 Open a terminal on an existing Bazzite or Fedora Atomic installation and switch to the image:
 
@@ -91,14 +85,15 @@ sudo bootc switch ghcr.io/planetlerd/bazzite-bigscreen:latest
 systemctl reboot
 ```
 
-To roll back to your previous OS deployment at any time:
+*(To roll back to your previous OS deployment at any time, run `sudo bootc rollback && systemctl reboot`.)*
 
-```bash
-sudo bootc rollback
-systemctl reboot
-```
+### 2. First-Time Living-Room Setup
 
-### Switching to Standard Desktop Mode
+* **Initial Login & Wi-Fi:** On first boot, connect a temporary USB keyboard, a mini wireless air-mouse remote, or pair your phone via **KDE Connect** (preinstalled) to enter Wi-Fi credentials and sign into your streaming accounts. Once online, `bigscreen-install-flatpaks.service` automatically installs VacuumTube, Jellyfin, Plex, and Kodi.
+* **Navigating Webapps:** Native apps (VacuumTube, Jellyfin, Plex, Kodi, Steam) support full D-pad/remote navigation. Because streaming webapps wrap each provider's website, navigating inside them requires a pointer (use a gamepad's right analog stick or an air-mouse remote).
+* **Wake-from-Sleep:** To wake your HTPC using a Bluetooth controller, wireless dongle, or HDMI-CEC adapter, enable **Wake on USB / Resume by USB Device** in your motherboard's UEFI/BIOS settings.
+
+### 3. Switching to Standard Desktop Mode
 
 If you need a traditional desktop environment for system configuration or maintenance:
 
