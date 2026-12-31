@@ -5,7 +5,7 @@ Wants=multi-user.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/bigscreen-cec-power.sh on
+ExecStart=/usr/bin/btv-cec-power.sh on
 
 [Install]
 WantedBy=multi-user.target

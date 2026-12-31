@@ -10,8 +10,8 @@ case "${1:-}" in
     ;;
   post)
     # Power on TV and claim active HDMI input upon waking from suspend
-    if [ -x /usr/bin/bigscreen-cec-power.sh ]; then
-      /usr/bin/bigscreen-cec-power.sh || true
+    if [ -x /usr/bin/btv-cec-power.sh ]; then
+      /usr/bin/btv-cec-power.sh on || true
     elif command -v cec-client >/dev/null 2>&1; then
       printf "on 0\nas\n" | cec-client -s -d 1 >/dev/null 2>&1 || true
     fi

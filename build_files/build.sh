@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -ouex pipefail
 
-# Install KDE Plasma Bigscreen, HDMI-CEC support, input-monitoring dependencies, OSK, and UI tools
+# Install KDE Plasma Bigscreen, HDMI-CEC support, input-monitoring dependencies, OSK, UI tools, and ImageMagick
 dnf5 install -y \
   plasma-bigscreen \
   libcec \
@@ -10,7 +10,8 @@ dnf5 install -y \
   python3-evdev \
   kdotool \
   maliit-keyboard \
-  kdialog
+  kdialog \
+  ImageMagick
 
 # Ensure target binary directory exists
 bin_dir="/usr/bin"
@@ -33,6 +34,11 @@ glib-compile-schemas /usr/share/glib-2.0/schemas
 # Replace default Plasma Bigscreen splash logo with Bazzite logo
 cp -f /usr/share/icons/hicolor/scalable/places/bazzite-logo.svg \
   /usr/share/plasma/look-and-feel/org.kde.plasma.bigscreen/contents/splash/images/logo-big.svg
+
+# Pre-blur the login wallpaper so plasmalogin displays a blurred convergence background
+if [ -f /usr/share/wallpapers/convergence.jxl ]; then
+  magick /usr/share/wallpapers/convergence.jxl -blur 0x24 /usr/share/wallpapers/convergence-blurred.png
+fi
 
 # Fetch full-color SVG icons for preconfigured streaming webapps
 icon_dir="/usr/share/icons/hicolor/scalable/apps"

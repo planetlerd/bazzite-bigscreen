@@ -26,7 +26,7 @@ Most Linux HTPC setups drop you onto a desktop or boot straight into a gaming-on
 
 ## Preloaded Apps & Streaming
 
-Once connected to the internet on first boot, `bigscreen-install-flatpaks.service` installs native apps alongside preconfigured kiosk webapps:
+Once connected to the internet on first boot, `btv-install-flatpaks.service` installs native apps alongside preconfigured kiosk webapps:
 
 - **Native Living-Room Apps:** YouTube (via VacuumTube with casting), Jellyfin, Plex, Kodi
 - **Streaming Webapps (Firefox Kiosk):** Netflix, Prime Video, Disney+, Hulu, HBO Max, Paramount+, Peacock, Apple TV, YouTube TV, Twitch

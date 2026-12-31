@@ -5,7 +5,7 @@ PartOf=graphical-session.target
 
 [Service]
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/usr/bin/bigscreen-steam-handoff.py
+ExecStart=/usr/bin/btv-steam-handoff.py
 Restart=always
 RestartSec=3
 

@@ -5,7 +5,7 @@ Before=display-manager.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/bigscreen-configure-autologin.sh
+ExecStart=/usr/bin/btv-configure-autologin.sh
 
 [Install]
 WantedBy=multi-user.target

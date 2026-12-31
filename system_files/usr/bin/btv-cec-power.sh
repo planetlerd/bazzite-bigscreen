@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Hardware-agnostic HDMI-CEC TV power & active-source controller
-# Usage: bigscreen-cec-power.sh [on|standby]
+# Usage: btv-cec-power.sh [on|standby]
 
 ACTION="${1:-on}"
 

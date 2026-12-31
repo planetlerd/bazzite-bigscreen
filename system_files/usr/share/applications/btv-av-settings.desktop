@@ -5,3 +5,4 @@ Exec=/usr/bin/btv-av-settings.sh
 Icon=preferences-desktop-display
 Type=Application
 Categories=Settings;AudioVideo;
+Keywords=btv-av-settings;hdmi;audio;hdr;scaling;av;

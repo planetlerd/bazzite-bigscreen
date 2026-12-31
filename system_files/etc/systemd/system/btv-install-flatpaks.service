@@ -2,13 +2,13 @@
 Description=Install default Bigscreen Flatpak media apps on first boot
 After=network-online.target
 Wants=network-online.target
-ConditionPathExists=!/var/lib/bigscreen-flatpaks-installed
+ConditionPathExists=!/var/lib/btv-flatpaks-installed
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/bin/bigscreen-install-flatpaks.sh
-ExecStartPost=/usr/bin/touch /var/lib/bigscreen-flatpaks-installed
+ExecStart=/usr/bin/btv-install-flatpaks.sh
+ExecStartPost=/usr/bin/touch /var/lib/btv-flatpaks-installed
 
 [Install]
 WantedBy=multi-user.target

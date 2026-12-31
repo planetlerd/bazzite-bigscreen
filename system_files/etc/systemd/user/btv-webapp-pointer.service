@@ -5,7 +5,7 @@ PartOf=graphical-session.target
 
 [Service]
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/usr/bin/bigscreen-webapp-pointer.py
+ExecStart=/usr/bin/btv-webapp-pointer.py
 Restart=always
 RestartSec=3
 

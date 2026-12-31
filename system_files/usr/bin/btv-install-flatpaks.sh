@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # First-boot system Flatpak installer for Bazzite Bigscreen.
-# Triggered once by bigscreen-install-flatpaks.service until /var/lib/bigscreen-flatpaks-installed is created.
+# Triggered once by btv-install-flatpaks.service until /var/lib/btv-flatpaks-installed is created.
 set -ouex pipefail
 
 # Wait until Flathub is reachable (handles first-boot setups before Wi-Fi credentials are entered)

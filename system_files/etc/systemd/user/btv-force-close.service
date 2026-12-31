@@ -5,7 +5,7 @@ PartOf=graphical-session.target
 
 [Service]
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/usr/bin/bigscreen-force-close.py
+ExecStart=/usr/bin/btv-force-close.py
 Restart=always
 RestartSec=3
 
