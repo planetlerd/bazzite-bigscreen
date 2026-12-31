@@ -58,8 +58,8 @@ for icon_name in "${!WEBAPP_ICONS[@]}"; do
   target="${icon_dir}/${icon_name}.svg"
 
   # Try Homarr Dashboard Icons (full-color SVG) first, then fall back to Simple Icons CDN
-  if ! curl -fsSL "https://jsdelivr.net{dash_slug}.svg" -o "${target}"; then
-    curl -fsSL "https://simpleicons.org{simple_slug}?viewbox=auto" -o "${target}"
+  if ! curl -fsSL "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/${dash_slug}.svg" -o "${target}"; then
+    curl -fsSL "https://cdn.simpleicons.org/${simple_slug}" -o "${target}"
   fi
 done
 
