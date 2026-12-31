@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Hulu
 Comment=Stream live TV, current episodes, and Hulu Originals
-Exec=/usr/bin/bigscreen-launch-webapp.sh https://hulu.com
+Exec=/usr/bin/btv-launch-webapp.sh https://hulu.com
 Icon=hulu
 Terminal=false
 Type=Application

@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=YouTube TV
 Comment=Watch live TV and DVR on YouTube TV
-Exec=/usr/bin/bigscreen-launch-webapp.sh https://youtube.com
+Exec=/usr/bin/btv-launch-webapp.sh https://youtube.com
 Icon=youtube-tv
 Terminal=false
 Type=Application

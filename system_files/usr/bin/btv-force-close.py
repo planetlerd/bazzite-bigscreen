@@ -52,7 +52,7 @@ IN_NONBLOCK = 0o4000     # Non-blocking file descriptor flag for asyncio event l
 
 
 def log_msg(msg: str):
-    """Write timestamped diagnostic messages to stderr for journalctl."""
+    """Write diagnostic messages to stderr for journalctl."""
     print(f"[btv-force-close] {msg}", file=sys.stderr, flush=True)
 
 
@@ -204,7 +204,7 @@ async def poll_gamepad_path(path: str):
             try:
                 dev = evdev.InputDevice(path)
             except OSError:
-                # Clear held chord state if the device node cannot be opened
+                # Clear stale chord state if the device node cannot be opened
                 reset_chord_state()
                 await asyncio.sleep(1.0)
                 continue
@@ -245,7 +245,13 @@ async def poll_gamepad_path(path: str):
                     dev.close()
                     dev = None
                     await asyncio.sleep(0.05)
-                    dev = evdev.InputDevice(path)
+                    try:
+                        dev = evdev.InputDevice(path)
+                    except OSError:
+                        # Reset chord state across temporary reopen gaps so timers cannot stay stuck
+                        reset_chord_state()
+                        await asyncio.sleep(0.2)
+                        break
             except OSError:
                 log_msg(f"Gamepad disconnected or lost read on {path}")
                 reset_chord_state()

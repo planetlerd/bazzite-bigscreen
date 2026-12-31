@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Disney+
 Comment=Stream Disney, Pixar, Marvel, Star Wars, and National Geographic
-Exec=/usr/bin/bigscreen-launch-webapp.sh https://disneyplus.com
+Exec=/usr/bin/btv-launch-webapp.sh https://disneyplus.com
 Icon=disney-plus
 Terminal=false
 Type=Application
