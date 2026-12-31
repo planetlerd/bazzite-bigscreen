@@ -1,55 +1,68 @@
 # Bazzite Bigscreen
 
-Most Linux HTPC setups either drop you onto a traditional mouse-and-keyboard desktop or boot straight into a gaming-only interface like Steam Big Picture, leaving streaming apps as an afterthought. At the same time, commercial streaming sticks lock you into ad-heavy interfaces, restrict sideloading, and collect viewing telemetry.
+**Turn any HTPC into a zero-maintenance, ad-free streaming and gaming console.**
 
-**Bazzite Bigscreen** bridges that gap by combining the atomic, self-updating reliability of **Bazzite (`bazzite:stable`)** with **KDE Plasma Bigscreen** giving you a true, ad-free "10-foot interface" built for the couch.
+Most Linux HTPC setups drop you onto a traditional mouse-and-keyboard desktop or boot straight into a gaming-only UI like Steam Big Picture, leaving streaming apps as an afterthought. Meanwhile, commercial streaming sticks lock you into ad-heavy interfaces, restrict sideloading, and track your viewing habits.
 
-### How It Works Under the Hood
+**Bazzite Bigscreen** bridges that gap by combining the atomic, self-updating reliability of [**Bazzite (`bazzite:stable`)**](https://bazzite.gg) with [**KDE Plasma Bigscreen**](https://plasma-bigscreen.org)—giving you a true, ad-free 10-foot interface built for the couch.
 
-* **Curated Appliance Homescreen:** Ships with a custom wallpaper, cohesive dark theme, and every preloaded Flatpak and streaming webapp already pinned to the top Favorites row giving you a finished, ready-to-navigate dashboard on first boot.
-* **Hands-Free Atomic Updates:** Powered by Universal Blue and `bootc`, OS images, drivers, and preinstalled Flatpaks update silently in the background and apply cleanly on reboot with zero maintenance and full rollback protection if anything ever goes wrong.
-* **Zero-Click Couch Boot:** Auto-login is preconfigured out of the box, booting your HTPC straight into the KDE Plasma Bigscreen launcher without needing a keyboard at the login screen.
-* **System-Level Force-Kill Daemon:** A custom background `systemd` service monitors gamepad (`Select + Start`) and media remote (`Back / Exit`) hold durations at the input level allowing you to cleanly close or force-kill hung apps even if the desktop shell stops responding.
-* **Firefox Kiosk Webapps:** Preconfigured streaming services are launched via custom `.desktop` entries backed by Bazzite's default Firefox browser, supporting Widevine DRM playback out of the box (up to 1080p depending on provider DRM limits).
-* **TV Remote & HDMI-CEC Ready:** Built-in HDMI-CEC support lets you control the interface with your existing TV remote on compatible HDMI 2.1 hardware or with a USB CEC adapter (such as the Pulse-Eight USB-CEC Adapter).
-
-### Living-Room Tips & Expectations
-
-* **First-Time Setup:** To enter Wi-Fi credentials and streaming passwords on day one, connect a temporary USB keyboard, use a mini wireless keyboard/air-mouse remote, or pair your phone via **KDE Connect** (preinstalled).
-* **Navigating Streaming Webapps:** Because the preconfigured streaming services run as web wrappers around each provider's website, navigating inside those apps currently relies on virtual mouse/pointer input rather than native D-pad focus.
+> **GPU Notice:** This repository builds the standard **`bazzite-bigscreen`** image for **AMD and Intel GPUs**. If your HTPC uses an NVIDIA GPU, use [**`bazzite-bigscreen-nvidia`**](https://github.com/planetlerd/bazzite-bigscreen-nvidia) instead.
 
 ---
 
-## Preloaded Media & Streaming
+## Key Features
 
-Everything below comes pre-installed or preconfigured and pinned to the top Favorites row on first boot:
+### Couch-First Experience
+* **Ready-to-Use Homescreen:** Boots with a custom Bazzite splash, cohesive dark wallpaper (`convergence.jxl`), and every preloaded media app pinned to the top Favorites row.
+* **Zero-Click Boot:** Automatically detects your primary user (`UID >= 1000`) and logs straight into KDE Plasma Bigscreen (`plasma-bigscreen-wayland`)—no keyboard or hardcoded usernames required.
+* **TV Remote & HDMI-CEC Ready:** Powers on your TV and switches to the active input on boot/wake, puts the TV in standby on sleep, and supports wake-from-suspend via USB, Bluetooth, and CEC.
+* **Smart Audio Routing:** Custom WirePlumber rules automatically prioritize HDMI/DisplayPort audio over analog jacks and handle hotplugging safely without blasting headphones at 100% volume.
 
+### Seamless Gaming & App Control
+* **Automatic Steam Controller Handoff:** A background daemon suspends Plasma Bigscreen's gamepad bindings and Guide/Home overlay while Steam Big Picture or a game is focused, giving Steam Input exclusive control and restoring couch navigation when you exit.
+* **Input-Level Force-Kill Daemon:** Monitors gamepad (`Select + Start`) and media remote (`Back / Exit`) holds directly via Linux `evdev` so you can close or kill frozen apps even if the desktop shell stops responding.
+
+### Zero-Maintenance Reliability
+* **Hands-Free Atomic Updates:** Powered by [Universal Blue](https://universal-blue.org) and `bootc`, OS images, drivers, and Flatpaks update silently in the background and apply on reboot with full rollback protection.
+* **Borderless Streaming Webapps:** Streaming services run in an isolated `firefox --kiosk` profile with Widevine DRM enabled out of the box (up to 1080p, depending on provider limits) and zero visible browser UI.
+
+---
+
+## Preloaded Apps & Streaming
+
+Everything below is either preconfigured out of the box or automatically installed in the background once you connect to the internet on first boot:
+
+### Native Living-Room Apps (Full D-Pad & Remote Support)
 * **YouTube** *(via VacuumTube — ad-free living-room UI with casting)*
-* **Netflix**
-* **Prime Video**
-* **Disney+**
-* **Jellyfin** — Self-hosted media client
-* **Plex** — Media server & streaming client
-* **Hulu**
-* **HBO Max**
-* **Paramount+**
-* **YouTube TV**
-* **Peacock**
-* **Apple TV**
-* **Kodi** — Open-source home theater media center
-* **Twitch**
+* **Jellyfin** *(Self-hosted media client)*
+* **Plex** *(Media server & streaming client)*
+* **Kodi** *(Open-source home theater media center)*
+
+### Preconfigured Webapps (Firefox Kiosk Mode)
+* **Video:** Netflix, Prime Video, Disney+, Hulu, HBO Max, Paramount+, Peacock, Apple TV
+* **Live & Gaming:** YouTube TV, Twitch
 
 ---
 
 ## Controls & Force-Kill Shortcuts
 
-Dismiss or terminate unresponsive software right from your seat with zero extra peripherals. Core desktop components remain shielded from accidental termination.
+Close or terminate unresponsive apps right from the couch without touching a keyboard. Core session components (`plasmashell`, `kwin_wayland`, `plasmalogin`, `steam`, etc.) are protected from accidental termination.
 
 ### Gamepad (`Select + Start`) & Media Remote (`Back / Exit`)
 
-* **Released under 1.5s** — **No action**: Ignores brief presses to avoid unintended exits.
-* **Held for 1.5s** — **Close active window**: Requests a graceful exit for the focused app.
-* **Held for 3.0s** — **Force-kill active app**: Immediately terminates frozen software or games.
+| Hold Duration | Action | Behavior |
+| :--- | :--- | :--- |
+| **Under 1.5s** | **No action** | Ignores brief presses to prevent accidental exits. |
+| **1.5s** | **Close active window** | Requests a graceful window close (`kdotool windowclose`). |
+| **3.0s** | **Force-close active app** | Immediately terminates (`SIGKILL`) frozen software or games. |
+
+---
+
+## First-Time Setup & Living-Room Tips
+
+* **Initial Login & Wi-Fi:** On first boot, connect a temporary USB keyboard, a mini wireless air-mouse remote, or pair your phone via **KDE Connect** (preinstalled) to enter Wi-Fi credentials and sign into your streaming accounts. Once online, `bigscreen-install-flatpaks.service` automatically installs VacuumTube, Jellyfin, Plex, and Kodi.
+* **Navigating Webapps:** Native apps (VacuumTube, Jellyfin, Plex, Kodi, Steam) support full D-pad/remote navigation. Because streaming webapps wrap each provider's website, navigating inside them requires a pointer (use a gamepad's right analog stick or an air-mouse remote).
+* **Wake-from-Sleep:** To wake your HTPC using a Bluetooth controller, wireless dongle, or HDMI-CEC adapter, enable **Wake on USB / Resume by USB Device** in your motherboard's UEFI/BIOS settings.
 
 ---
 
@@ -57,54 +70,47 @@ Dismiss or terminate unresponsive software right from your seat with zero extra 
 
 Based on [upstream Bazzite system requirements](https://docs.bazzite.gg/Gaming/Hardware_compatibility_for_gaming/):
 
-- **Architecture & Firmware:** 64-bit (`x86_64`) with UEFI enabled (CSM/Legacy BIOS is unsupported)
-- **Processor:** 2GHz quad-core CPU or better
-- **Memory:** 8GB RAM minimum
-- **Graphics:** AMD or Intel GPU with Vulkan 1.3+ support (for NVIDIA GPUs, use [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia))
-- **Storage:** 64GB free space on an internal SSD (GPT partitioned)
+| Component | Requirement |
+| :--- | :--- |
+| **Architecture & Firmware** | 64-bit (`x86_64`) with **UEFI** enabled *(CSM/Legacy BIOS is unsupported)* |
+| **Processor** | 2GHz quad-core CPU or better |
+| **Memory** | 8GB RAM minimum |
+| **Graphics** | AMD or Intel GPU with Vulkan 1.3+ *(for NVIDIA, use [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia))* |
+| **Storage** | 64GB free space on an internal **GPT-partitioned** SSD |
 
 ---
 
-## Setup & Installation
+## Installation & Usage
 
-> **Repository:** [`https://github.com/planetlerd/bazzite-bigscreen`](https://github.com/planetlerd/bazzite-bigscreen)
->
-> **Image Variant Notice:** This repository and image cover the standard **`bazzite-bigscreen`** build (non-NVIDIA). For NVIDIA GPUs, look for [`bazzite-bigscreen-nvidia`](https://github.com/planetlerd/bazzite-bigscreen-nvidia) instead.
+### Rebasing from Bazzite or Fedora Atomic
 
----
-
-### Rebase / Image Deployment
-
-> Open a terminal and enter the following commands to rebase from your existing operating system to Bazzite Bigscreen:
+Open a terminal on an existing Bazzite or Fedora Atomic installation and switch to the image:
 
 ```bash
 sudo bootc switch ghcr.io/planetlerd/bazzite-bigscreen:latest
-```
-```bash
 systemctl reboot
 ```
 
-> If you run into issues or want to return to your previous OS image, run:
+To roll back to your previous OS deployment at any time:
 
 ```bash
 sudo bootc rollback
-```
-```bash
 systemctl reboot
 ```
 
-### Switching to Standard Desktop
+### Switching to Standard Desktop Mode
 
 If you need a traditional desktop environment for system configuration or maintenance:
-1. Log out of your current Plasma Bigscreen session.
-2. On the login screen, change the Desktop Environment (Session) selector from Plasma Bigscreen to Plasma.
+
+1. Press the **Guide / Home** button (or move your pointer to the top-left corner) to open the Plasma Bigscreen sidebar, then select **Log Out**.
+2. On the login screen, change the **Desktop Session** selector from **Plasma Bigscreen (Wayland)** to **Plasma (Wayland)**.
 3. Log back into your user account.
 
 ---
 
 ## Credits & License
 
-* **Built on [Bazzite](https://bazzite.gg)** & **[Universal Blue](https://universal-blue.org)** — Atomic Linux gaming and desktop base image.
+* **Built on [Bazzite](https://bazzite.gg) & [Universal Blue](https://universal-blue.org)** — Atomic Linux gaming and desktop base image.
 * **Powered by [KDE Plasma Bigscreen](https://plasma-bigscreen.org)** — Open-source 10-foot living-room interface for KDE Plasma.
 
 Licensed under the [Apache License 2.0](LICENSE) — free to use, modify, and share with credit.
