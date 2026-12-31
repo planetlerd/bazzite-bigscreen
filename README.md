@@ -22,26 +22,22 @@ Most Linux HTPC setups either drop you onto a traditional mouse-and-keyboard des
 
 ## Preloaded Media & Streaming
 
-The image comes ready to go with Flatpaks and webapps preconfigured for living-room playback:
+Everything below comes pre-installed or preconfigured and pinned to the top Favorites row on first boot:
 
-### Preloaded Flatpaks
-
-- **Jellyfin** — Self-hosted media client
-- **Plex** — Media server & streaming client
-- **VacuumTube** — Living-room YouTube client with built-in ad blocking and casting support
-- **Kodi** — Open-source home theater media center
-
-### Preconfigured Webapps
-
-- Apple TV
-- Disney+
-- HBO Max
-- Hulu
-- Netflix
-- Paramount+
-- Peacock
-- Prime Video
-- Twitch
+* **YouTube** *(via VacuumTube — ad-free living-room UI with casting)*
+* **Netflix**
+* **Prime Video**
+* **Disney+**
+* **Jellyfin** — Self-hosted media client
+* **Plex** — Media server & streaming client
+* **Hulu**
+* **HBO Max**
+* **Paramount+**
+* **YouTube TV**
+* **Peacock**
+* **Apple TV**
+* **Kodi** — Open-source home theater media center
+* **Twitch**
 
 ---
 
