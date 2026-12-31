@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${1:-}" in
+  pre)
+    # Put TV (CEC address 0) into standby before entering suspend
+    if command -v cec-client >/dev/null 2>&1; then
+      echo "standby 0" | cec-client -s -d 1 >/dev/null 2>&1 || true
+    fi
+    ;;
+  post)
+    # Power on TV and claim active HDMI input upon waking from suspend
+    if [ -x /usr/bin/bigscreen-cec-power.sh ]; then
+      /usr/bin/bigscreen-cec-power.sh || true
+    elif command -v cec-client >/dev/null 2>&1; then
+      printf "on 0\nas\n" | cec-client -s -d 1 >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
