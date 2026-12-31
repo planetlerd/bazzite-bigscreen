@@ -1,0 +1,143 @@
+# Default pinned Favorites row for Bazzite Bigscreen
+# Ordered by living-room viewing popularity with self-hosted media clients placed in slots 5-6
+
+[Favs][0]
+categories=AudioVideo
+comment=Watch and explore videos on YouTube
+desktopPath=/var/lib/flatpak/exports/share/applications/rocks.shy.VacuumTube.desktop
+entryPath=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=startvacuumtube --file-forwarding rocks.shy.VacuumTube @@u %U @@
+icon=youtube
+name=YouTube
+startupNotify=false
+storageId=rocks.shy.VacuumTube.desktop
+
+
+[Favs][1]
+categories=AudioVideo,Video
+comment=Stream movies, TV shows, and Netflix Originals
+desktopPath=/usr/share/applications/bigscreen-webapp-netflix.desktop
+entryPath=/usr/bin/bigscreen-launch-webapp.sh https://netflix.com
+icon=netflix
+name=Netflix
+startupNotify=false
+storageId=bigscreen-webapp-netflix.desktop
+
+[Favs][2]
+categories=AudioVideo,Video
+comment=Stream Amazon Originals, movies, and live sports
+desktopPath=/usr/share/applications/bigscreen-webapp-prime-video.desktop
+entryPath=/usr/bin/bigscreen-launch-webapp.sh https://amazon.com
+icon=prime-video
+name=Prime Video
+startupNotify=false
+storageId=bigscreen-webapp-prime-video.desktop
+
+[Favs][3]
+categories=AudioVideo,Video
+comment=Stream Disney, Pixar, Marvel, Star Wars, and National Geographic
+desktopPath=/usr/share/applications/bigscreen-webapp-disney-plus.desktop
+entryPath=/usr/bin/bigscreen-launch-webapp.sh https://disneyplus.com
+icon=disney-plus
+name=Disney+
+startupNotify=false
+storageId=bigscreen-webapp-disney-plus.desktop
+
+[Favs][4]
+categories=AudioVideo,Video,Player,TV
+comment=Jellyfin desktop client
+desktopPath=/var/lib/flatpak/exports/share/applications/org.jellyfin.JellyfinDesktop.desktop
+entryPath=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=jellyfin-desktop org.jellyfin.JellyfinDesktop
+icon=org.jellyfin.JellyfinDesktop
+name=Jellyfin Desktop
+startupNotify=false
+storageId=org.jellyfin.JellyfinDesktop.desktop
+
+[Favs][5]
+categories=AudioVideo,Video
+comment=Media server and streaming client
+desktopPath=/var/lib/flatpak/exports/share/applications/tv.plex.PlexHTPC.desktop
+entryPath=/usr/bin/flatpak run --branch=stable --arch=x86_64 tv.plex.PlexHTPC
+icon=tv.plex.PlexHTPC
+name=Plex HTPC
+startupNotify=false
+storageId=tv.plex.PlexHTPC.desktop
+
+[Favs][6]
+categories=AudioVideo,Video
+comment=Stream live TV, current episodes, and Hulu Originals
+desktopPath=/usr/share/applications/bigscreen-webapp-hulu.desktop
+entryPath=/usr/bin/bigscreen-launch-webapp.sh https://hulu.com
+icon=hulu
+name=Hulu
+startupNotify=false
+storageId=bigscreen-webapp-hulu.desktop
+
+[Favs][7]
+categories=AudioVideo,Video
+comment=Stream HBO series, movies, and Max Originals
+desktopPath=/usr/share/applications/bigscreen-webapp-hbo-max.desktop
+entryPath=/usr/bin/bigscreen-launch-webapp.sh https://max.com
+icon=hbo-max
+name=HBO Max
+startupNotify=false
+storageId=bigscreen-webapp-hbo-max.desktop
+
+[Favs][8]
+categories=AudioVideo,Video
+comment=Stream live CBS, sports, movies, and Paramount+ Originals
+desktopPath=/usr/share/applications/bigscreen-webapp-paramount-plus.desktop
+entryPath=/usr/bin/bigscreen-launch-webapp.sh https://paramountplus.com
+icon=paramount-plus
+name=Paramount+
+startupNotify=false
+storageId=bigscreen-webapp-paramount-plus.desktop
+
+[Favs][9]
+categories=AudioVideo,Video
+comment=Watch live TV and DVR on YouTube TV
+desktopPath=/usr/share/applications/bigscreen-webapp-youtube-tv.desktop
+entryPath=/usr/bin/bigscreen-launch-webapp.sh https://youtube.com
+icon=youtube-tv
+name=YouTube TV
+startupNotify=false
+storageId=bigscreen-webapp-youtube-tv.desktop
+
+[Favs][10]
+categories=AudioVideo,Video
+comment=Stream NBCUniversal movies, shows, and live sports
+desktopPath=/usr/share/applications/bigscreen-webapp-peacock.desktop
+entryPath=/usr/bin/bigscreen-launch-webapp.sh https://peacocktv.com
+icon=peacock
+name=Peacock
+startupNotify=false
+storageId=bigscreen-webapp-peacock.desktop
+
+[Favs][11]
+categories=AudioVideo,Video
+comment=Stream Apple Originals, movies, and live sports
+desktopPath=/usr/share/applications/bigscreen-webapp-apple-tv.desktop
+entryPath=/usr/bin/bigscreen-launch-webapp.sh https://apple.com
+icon=apple-tv
+name=Apple TV
+startupNotify=false
+storageId=bigscreen-webapp-apple-tv.desktop
+
+[Favs][12]
+categories=AudioVideo,Video
+comment=Open-source home theater media center
+desktopPath=/var/lib/flatpak/exports/share/applications/tv.kodi.Kodi.desktop
+entryPath=/usr/bin/flatpak run --branch=stable --arch=x86_64 tv.kodi.Kodi
+icon=tv.kodi.Kodi
+name=Kodi
+startupNotify=false
+storageId=tv.kodi.Kodi.desktop
+
+[Favs][13]
+categories=AudioVideo,Video
+comment=Watch live gaming, esports, and creator streams
+desktopPath=/usr/share/applications/bigscreen-webapp-twitch.desktop
+entryPath=/usr/bin/bigscreen-launch-webapp.sh https://twitch.tv
+icon=twitch
+name=Twitch
+startupNotify=false
+storageId=bigscreen-webapp-twitch.desktop

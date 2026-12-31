@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=YouTube
+GenericName=YouTube Client
+Comment=Watch and explore videos on YouTube (VacuumTube)
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=startvacuumtube --file-forwarding rocks.shy.VacuumTube @@u %U @@
+Icon=youtube
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;
+StartupWMClass=VacuumTube

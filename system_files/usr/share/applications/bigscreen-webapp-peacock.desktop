@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Peacock
+Comment=Stream NBCUniversal movies, shows, and live sports
+Exec=/usr/bin/bigscreen-launch-webapp.sh https://peacocktv.com
+Icon=peacock
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;
+StartupWMClass=firefox

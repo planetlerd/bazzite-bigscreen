@@ -1,8 +1,17 @@
-# Wake from USB dongles, remotes, and keyboards
-ACTION=="add", SUBSYSTEM=="usb", ATTR{bInterfaceClass}=="03", TEST=="../power/wakeup", ATTR{../power/wakeup}="enabled"
+# Enable wake on USB root hubs so child HID/Bluetooth/CEC wake signals propagate to the host controller
+ACTION=="add|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{bDeviceClass}=="09", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"
 
-# Wake from Bluetooth controllers
-ACTION=="add", SUBSYSTEM=="bluetooth", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"
+# Enable wake-from-suspend for all USB HID devices (remotes, 2.4GHz dongles, keyboards, gamepads)
+ACTION=="add|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTR{bInterfaceClass}=="03", TEST=="../power/wakeup", RUN+="/bin/sh -c 'echo enabled > /sys$devpath/../power/wakeup'"
 
-# Keep USB ports powered during sleep
-ACTION=="add", SUBSYSTEM=="pci", DRIVER=="xhci_hcd", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"
+# Enable wake-from-suspend for all USB Bluetooth controllers (internal M.2 Wi-Fi/BT cards and BT dongles)
+ACTION=="add|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTR{bInterfaceClass}=="e0", TEST=="../power/wakeup", RUN+="/bin/sh -c 'echo enabled > /sys$devpath/../power/wakeup'"
+
+# Enable wake-from-suspend for Pulse-Eight USB-CEC adapters (TV remote wake)
+ACTION=="add|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="2548", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"
+
+# Fallback: enable wake on any Bluetooth sysfs node that exposes power/wakeup directly
+ACTION=="add|change", SUBSYSTEM=="bluetooth", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"
+
+# Keep xHCI USB 3.0+ host controllers powered and able to signal wake during S3/s2idle sleep
+ACTION=="add|change", SUBSYSTEM=="pci", DRIVER=="xhci_hcd", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"

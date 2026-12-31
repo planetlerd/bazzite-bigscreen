@@ -1,1 +1,4 @@
-SUBSYSTEM=="input", KERNEL=="event*", TAG+="uaccess"
+# Grant active graphical session user (seat0) ACL access to all /dev/input/event* nodes.
+# Required so user-level bigscreen-force-kill.service can read HDMI-CEC virtual input devices
+# and generic IR/2.4GHz remote receivers that udev does not tag with ID_INPUT_JOYSTICK.
+SUBSYSTEM=="input", KERNEL=="event*", ACTION=="add|change", TAG+="uaccess"

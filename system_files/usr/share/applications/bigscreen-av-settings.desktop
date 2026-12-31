@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=TV Audio & Display
+Comment=Switch HDMI audio output, UI scaling, and HDR
+Exec=/usr/bin/bigscreen-av-settings.sh
+Icon=preferences-desktop-display
+Type=Application
+Categories=Settings;AudioVideo;

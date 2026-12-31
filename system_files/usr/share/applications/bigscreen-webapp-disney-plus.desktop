@@ -1,8 +1,9 @@
 [Desktop Entry]
 Name=Disney+
 Comment=Stream Disney, Pixar, Marvel, Star Wars, and National Geographic
-Exec=xdg-open https://www.disneyplus.com
-Icon=disneyplus
+Exec=/usr/bin/bigscreen-launch-webapp.sh https://disneyplus.com
+Icon=disney-plus
 Terminal=false
 Type=Application
 Categories=AudioVideo;Video;
+StartupWMClass=firefox

@@ -1,8 +1,0 @@
-[Desktop Entry]
-Name=Netflix
-Comment=Watch Netflix
-Exec=xdg-open https://www.netflix.com
-Icon=netflix
-Terminal=false
-Type=Application
-Categories=AudioVideo;Video;

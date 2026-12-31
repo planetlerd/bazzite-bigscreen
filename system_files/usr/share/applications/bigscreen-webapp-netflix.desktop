@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Netflix
+Comment=Stream movies, TV shows, and Netflix Originals
+Exec=/usr/bin/bigscreen-launch-webapp.sh https://netflix.com
+Icon=netflix
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;
+StartupWMClass=firefox

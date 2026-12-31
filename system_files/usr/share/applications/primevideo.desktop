@@ -1,8 +1,0 @@
-[Desktop Entry]
-Name=Prime Video
-Comment=Watch movies and shows on Amazon Prime Video
-Exec=xdg-open https://www.primevideo.com
-Icon=primevideo
-Terminal=false
-Type=Application
-Categories=AudioVideo;Video;

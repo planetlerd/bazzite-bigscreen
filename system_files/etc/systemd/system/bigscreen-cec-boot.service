@@ -1,0 +1,11 @@
+[Unit]
+Description=Turn on TV and switch HDMI input via CEC at boot
+After=multi-user.target
+Wants=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bigscreen-cec-power.sh on
+
+[Install]
+WantedBy=multi-user.target

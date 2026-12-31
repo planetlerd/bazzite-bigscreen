@@ -1,9 +1,15 @@
+# KDE Plasma 6 PowerDevil defaults for living-room HTPC (AC power)
+
 [AC][Display]
-DimDisplayIdleTimeoutSec=300
+# Dim screen after 5 minutes of inactivity
 DimDisplayWhenIdle=true
-TurnOffDisplayIdleTimeoutSec=900
+DimDisplayIdleTimeoutSec=300
+
+# Turn off display signal (DPMS) after 15 minutes of inactivity
 TurnOffDisplayWhenIdle=true
+TurnOffDisplayIdleTimeoutSec=900
 
 [AC][SuspendAndShutdown]
+# Suspend system to RAM (1 = Sleep, 0 = Do Nothing) after 60 minutes of inactivity
 AutoSuspendAction=1
 AutoSuspendIdleTimeoutSec=3600
