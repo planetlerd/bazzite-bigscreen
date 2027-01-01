@@ -87,9 +87,10 @@ gtk-update-icon-cache -f /usr/share/icons/hicolor || true
 # Make custom helper scripts and systemd sleep hooks executable
 chmod +x \
   "${bin_dir}/btv-force-close.py" \
+  "${bin_dir}/btv-theme-apply" \
+  "${bin_dir}/btv-settings.py" \
   "${bin_dir}/btv-webapp-pointer.py" \
   "${bin_dir}/btv-steam-handoff.py" \
-  "${bin_dir}/btv-av-settings.sh" \
   "${bin_dir}/btv-configure-autologin.sh" \
   "${bin_dir}/btv-install-flatpaks.sh" \
   "${bin_dir}/btv-cec-power.sh" \
