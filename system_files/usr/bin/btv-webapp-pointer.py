@@ -62,7 +62,7 @@ async def poll_active_window():
             active_webapp = is_kiosk
         else:
             active_webapp = False
-        await asyncio.sleep(0.35)
+        await asyncio.sleep(0.35 if active_webapp else 1.5)
 
 
 def normalize_axis(val: int, min_v: int, max_v: int) -> float:
@@ -151,7 +151,11 @@ async def handle_gamepad(path: str):
                     ui.write(ecodes.EV_REL, ecodes.REL_WHEEL, -scroll_dir * 2)
                     ui.syn()
                     last_scroll = now
-            await asyncio.sleep(0.016)
+            has_motion = abs(rx) > 0.0 or abs(ry) > 0.0 or abs(ly) > 0.0 or hat_y != 0
+            if active_webapp and ui and has_motion:
+                await asyncio.sleep(0.016)
+            else:
+                await asyncio.sleep(0.25 if active_webapp else 0.5)
 
     try:
         await asyncio.gather(read_events(), cursor_tick())
@@ -183,7 +187,7 @@ async def main():
                         t.add_done_callback(lambda _, p=path: attached.discard(p))
                 except Exception:
                     pass
-            await asyncio.sleep(2.0)
+            await asyncio.sleep(5.0)
     finally:
         if ui:
             ui.close()

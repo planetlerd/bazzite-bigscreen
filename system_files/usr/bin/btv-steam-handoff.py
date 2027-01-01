@@ -27,7 +27,8 @@ DBUS_IFACE = "org.kde.plasma.bigscreen.inputhandler"
 
 # Window classes and process names belonging to Steam or launched Steam games
 STEAM_PROCS = {"steam", "steamwebhelper", "gamescope", "reaper"}
-POLL_INTERVAL_SEC = 0.5
+POLL_INTERVAL_IDLE_SEC = 1.5
+POLL_INTERVAL_ACTIVE_SEC = 0.5
 
 
 async def run_cmd(*args: str) -> str:
@@ -143,7 +144,9 @@ async def main():
             if current_state != last_state:
                 await apply_handoff_state(current_state)
                 last_state = current_state
-            await asyncio.sleep(POLL_INTERVAL_SEC)
+            await asyncio.sleep(
+                POLL_INTERVAL_ACTIVE_SEC if current_state else POLL_INTERVAL_IDLE_SEC
+            )
     finally:
         # Always restore Plasma Bigscreen input and Home button if the service stops or restarts
         await apply_handoff_state(False)
