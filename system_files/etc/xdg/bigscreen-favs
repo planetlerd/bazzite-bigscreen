@@ -168,6 +168,6 @@ comment=Choose a curated Bazzite/Plasma wallpaper for Bigscreen
 desktopPath=/usr/share/applications/btv-wallpaper-settings.desktop
 entryPath=/usr/bin/btv-wallpaper-settings.sh
 icon=preferences-desktop-wallpaper
-name=bTV Wallpaper Settings
+name=Wallpaper Settings
 startupNotify=false
 storageId=btv-wallpaper-settings.desktop

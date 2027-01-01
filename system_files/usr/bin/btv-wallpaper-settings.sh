@@ -92,7 +92,7 @@ def on_activate(app):
             display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
         )
 
-    win = Gtk.ApplicationWindow(application=app, title="bTV Wallpaper")
+    win = Gtk.ApplicationWindow(application=app, title="Wallpaper Settings")
     win.add_css_class("btv-win")
     win.fullscreen()
 
