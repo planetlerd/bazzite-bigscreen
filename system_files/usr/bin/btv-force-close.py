@@ -145,12 +145,39 @@ async def get_active_window_info() -> tuple[str, int | None, str]:
     return win_id, pid, proc_name
 
 
+async def get_active_webapp_unit() -> tuple[str, int | None]:
+    """Return (unit_name, main_pid) for the newest active bTV webapp user unit, if any."""
+    out = await run_cmd(
+        "systemctl",
+        "--user",
+        "list-units",
+        "--state=running",
+        "--plain",
+        "--no-legend",
+        "app-btv*webapp*.service",
+    )
+    units = [line.split()[0] for line in out.splitlines() if line.strip()]
+    if not units:
+        return "", None
+    unit = units[-1]
+    pid_str = await run_cmd("systemctl", "--user", "show", "-p", "MainPID", "--value", unit)
+    pid = int(pid_str) if pid_str.isdigit() and int(pid_str) > 1 else None
+    return unit, pid
+
+
 async def close_active_window():
     """Request a graceful window close via KWin/kdotool."""
     win_id, pid, proc_name = await get_active_window_info()
-    if not win_id:
-        log_msg("Graceful close skipped: no active window ID")
-        return
+    if not win_id or proc_name in PROTECTED_PROCS:
+        unit, pid = await get_active_webapp_unit()
+        if unit:
+            log_msg(f"Graceful close fallback stopping {unit} (MainPID={pid})")
+            await run_cmd("systemctl", "--user", "stop", unit)
+            await notify("Closing Webapp", unit, expire_ms=2000)
+            return
+        if not win_id:
+            log_msg("Graceful close skipped: no active window ID")
+            return
     log_msg(f"Graceful close requested: win={win_id} pid={pid} comm={proc_name}")
     await run_cmd("kdotool", "windowclose", win_id)
     label = proc_name or f"window {win_id}"
@@ -160,9 +187,16 @@ async def close_active_window():
 async def force_close_active_window():
     """Send SIGKILL to the focused application's PID unless it is protected."""
     win_id, pid, proc_name = await get_active_window_info()
-    if not win_id or pid is None or pid <= 1:
-        log_msg(f"Force-close skipped: invalid win={win_id} pid={pid}")
-        return
+    if not win_id or pid is None or pid <= 1 or proc_name in PROTECTED_PROCS:
+        unit, unit_pid = await get_active_webapp_unit()
+        if unit:
+            log_msg(f"Force-close fallback killing {unit} (MainPID={unit_pid})")
+            await run_cmd("systemctl", "--user", "kill", "-s", "KILL", unit)
+            await notify("Force-Closed Webapp", unit, expire_ms=2500)
+            return
+        if not win_id or pid is None or pid <= 1:
+            log_msg(f"Force-close skipped: invalid win={win_id} pid={pid}")
+            return
 
     try:
         if proc_name in PROTECTED_PROCS:
@@ -270,12 +304,12 @@ async def poll_gamepad_path(path: str):
                     # Close file descriptor between 50ms polls; re-opening raises OSError if unplugged
                     dev.close()
                     dev = None
-                    await asyncio.sleep(0.05)
+                    await asyncio.sleep(0.015)
                     try:
                         dev = evdev.InputDevice(path)
                     except OSError:
-                        # Reset chord state across temporary reopen gaps so timers cannot stay stuck
-                        reset_chord_state()
+                        # Only cancel timers on transient reopen errors; avoid wiping chord state unnecessarily
+                        cancel_timers()
                         await asyncio.sleep(0.2)
                         break
             except OSError:
