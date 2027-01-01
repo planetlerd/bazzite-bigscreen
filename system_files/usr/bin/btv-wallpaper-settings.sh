@@ -7,9 +7,8 @@ CONVERGENCE_DEFAULT="/usr/share/wallpapers/convergence.png"
 collect_wallpapers() {
   {
     printf '%s\n' "$CONVERGENCE_DEFAULT"
-    find /usr/share/wallpapers -maxdepth 3 -type f \
-      \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.jxl' \) 2>/dev/null \
-      | grep -iE 'convergence|bazzite|glass|blue|purple|violet|plasma|dark'
+    find /usr/share/wallpapers -type f \
+      \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.jxl' \) 2>/dev/null
   } | awk 'NF && !seen[$0]++' | head -n 36
 }
 
@@ -108,16 +107,24 @@ def on_activate(app):
     header.add_css_class("btv-title")
     outer.append(header)
 
-    grid = Gtk.Grid(column_homogeneous=True, row_homogeneous=True, column_spacing=24, row_spacing=24)
-    grid.set_vexpand(True)
-    outer.append(grid)
+    scroller = Gtk.ScrolledWindow()
+    scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    scroller.set_vexpand(True)
+    scroller.set_hexpand(True)
+    outer.append(scroller)
+
+    grid = Gtk.Grid(column_homogeneous=True, row_homogeneous=False, column_spacing=24, row_spacing=24)
+    grid.set_hexpand(True)
+    scroller.set_child(grid)
 
     cols = 3
-    first_btn = None
+    buttons = []
 
     for idx, path in enumerate(items):
         btn = Gtk.Button()
         btn.add_css_class("btv-tile")
+        btn.set_focusable(True)
+        btn.set_can_target(True)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         try:
             pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 420, 220, True)
@@ -141,21 +148,55 @@ def on_activate(app):
 
         btn.connect("clicked", on_clicked)
         grid.attach(btn, idx % cols, idx // cols, 1, 1)
-        if first_btn is None:
-            first_btn = btn
+        buttons.append((idx, path, btn))
+
+    def move_focus(delta):
+        focused = win.get_focus()
+        cur = 0
+        for i, _p, b in buttons:
+            if b is focused:
+                cur = i
+                break
+        nxt = max(0, min(len(buttons) - 1, cur + delta))
+        target_btn = buttons[nxt][2]
+        target_btn.grab_focus()
+        adj = scroller.get_vadjustment()
+        if adj is not None:
+            row = nxt // cols
+            total_rows = max(1, (len(buttons) + cols - 1) // cols)
+            row_y = (row / total_rows) * max(0.0, adj.get_upper() - adj.get_page_size())
+            adj.set_value(row_y)
 
     key_ctrl = Gtk.EventControllerKey()
+    key_ctrl.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
     def on_key(_ctrl, keyval, _keycode, _state):
         if keyval in (Gdk.KEY_Escape, Gdk.KEY_BackSpace):
             app.quit()
             return True
+        if keyval in (Gdk.KEY_Left, Gdk.KEY_KP_Left):
+            move_focus(-1)
+            return True
+        if keyval in (Gdk.KEY_Right, Gdk.KEY_KP_Right):
+            move_focus(1)
+            return True
+        if keyval in (Gdk.KEY_Up, Gdk.KEY_KP_Up):
+            move_focus(-cols)
+            return True
+        if keyval in (Gdk.KEY_Down, Gdk.KEY_KP_Down):
+            move_focus(cols)
+            return True
+        if keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
+            focused = win.get_focus()
+            if isinstance(focused, Gtk.Button):
+                focused.emit("clicked")
+                return True
         return False
     key_ctrl.connect("key-pressed", on_key)
     win.add_controller(key_ctrl)
 
     win.present()
-    if first_btn is not None:
-        GLib.idle_add(first_btn.grab_focus)
+    if buttons:
+        GLib.idle_add(buttons[0][2].grab_focus)
 
 app = Gtk.Application(application_id="org.bazzite.btv.wallpaper")
 app.connect("activate", on_activate)
