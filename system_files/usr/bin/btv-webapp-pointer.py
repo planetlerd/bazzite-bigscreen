@@ -196,26 +196,29 @@ async def handle_gamepad(path: str):
                         ui.write(ecodes.EV_KEY, key, 0)
                         ui.syn()
 
-            elif ev.type == ecodes.EV_KEY and active_webapp and ui:
-                # A / Cross -> Left Click
+            elif ev.type == ecodes.EV_KEY and active_webapp and ui and not is_game_active():
+                osk_open = is_osk_active()
+                # A / Cross -> Left Click (suppressed while OSK is open)
                 if ev.code == ecodes.BTN_SOUTH and ev.value in (0, 1):
-                    ui.write(ecodes.EV_KEY, ecodes.BTN_LEFT, ev.value)
-                    ui.syn()
-                # B / Circle -> Browser Back (Alt + Left)
+                    if not osk_open:
+                        ui.write(ecodes.EV_KEY, ecodes.BTN_LEFT, ev.value)
+                        ui.syn()
+                # B / Circle -> Browser Back (suppressed while OSK is open)
                 elif ev.code == ecodes.BTN_EAST and ev.value == 1:
-                    ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTALT, 1)
-                    ui.write(ecodes.EV_KEY, ecodes.KEY_LEFT, 1)
-                    ui.write(ecodes.EV_KEY, ecodes.KEY_LEFT, 0)
-                    ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTALT, 0)
-                    ui.syn()
+                    if not osk_open:
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTALT, 1)
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_LEFT, 1)
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_LEFT, 0)
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTALT, 0)
+                        ui.syn()
                 # X / Square -> Backspace when OSK is active, else Spacebar (Play/Pause)
                 elif ev.code == ecodes.BTN_WEST and ev.value in (0, 1):
-                    key = ecodes.KEY_BACKSPACE if is_osk_active() else ecodes.KEY_SPACE
+                    key = ecodes.KEY_BACKSPACE if osk_open else ecodes.KEY_SPACE
                     ui.write(ecodes.EV_KEY, key, ev.value)
                     ui.syn()
                 # L1 / LB -> Caret Left when OSK is active, else Tab
                 elif ev.code == ecodes.BTN_TL and ev.value == 1:
-                    if is_osk_active():
+                    if osk_open:
                         ui.write(ecodes.EV_KEY, ecodes.KEY_LEFT, 1)
                         ui.write(ecodes.EV_KEY, ecodes.KEY_LEFT, 0)
                     else:
@@ -224,7 +227,7 @@ async def handle_gamepad(path: str):
                     ui.syn()
                 # R1 / RB -> Caret Right when OSK is active, else Shift+Tab
                 elif ev.code == ecodes.BTN_TR and ev.value == 1:
-                    if is_osk_active():
+                    if osk_open:
                         ui.write(ecodes.EV_KEY, ecodes.KEY_RIGHT, 1)
                         ui.write(ecodes.EV_KEY, ecodes.KEY_RIGHT, 0)
                     else:
@@ -233,11 +236,10 @@ async def handle_gamepad(path: str):
                         ui.write(ecodes.EV_KEY, ecodes.KEY_TAB, 0)
                         ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTSHIFT, 0)
                     ui.syn()
-
     async def cursor_tick():
         nonlocal last_scroll, rz_pressed, lz_pressed
         while True:
-            if not (active_webapp and ui and not is_game_active()):
+            if not (active_webapp and ui and not is_game_active() and not is_osk_active()):
                 if ui and (rz_pressed or lz_pressed):
                     if rz_pressed:
                         ui.write(ecodes.EV_KEY, ecodes.BTN_LEFT, 0)
