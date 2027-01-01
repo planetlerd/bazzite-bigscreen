@@ -94,6 +94,8 @@ async def handle_gamepad(path: str):
     rx_info = abs_info.get(ecodes.ABS_RX)
     ry_info = abs_info.get(ecodes.ABS_RY)
     ly_info = abs_info.get(ecodes.ABS_Y)
+    z_info = abs_info.get(ecodes.ABS_Z)
+    rz_info = abs_info.get(ecodes.ABS_RZ)
 
     async def read_events():
         nonlocal rx, ry, ly, hat_y
@@ -119,7 +121,7 @@ async def handle_gamepad(path: str):
 
             elif ev.type == ecodes.EV_KEY and active_webapp and ui:
                 # A / Cross -> Left Click
-                if ev.code == ecodes.BTN_SOUTH and ev.value in (0, 1):
+                if ev.code in (ecodes.BTN_SOUTH, ecodes.BTN_TR) and ev.value in (0, 1):
                     ui.write(ecodes.EV_KEY, ecodes.BTN_LEFT, ev.value)
                     ui.syn()
                 # B / Circle -> Browser Back (Alt + Left)
@@ -140,17 +142,21 @@ async def handle_gamepad(path: str):
             if active_webapp and ui:
                 dx = int(round(rx * MAX_CURSOR_SPEED))
                 dy = int(round(ry * MAX_CURSOR_SPEED))
+                wrote = False
                 if dx != 0 or dy != 0:
                     ui.write(ecodes.EV_REL, ecodes.REL_X, dx)
                     ui.write(ecodes.EV_REL, ecodes.REL_Y, dy)
-                    ui.syn()
+                    wrote = True
 
                 scroll_dir = hat_y if hat_y != 0 else (1 if ly > 0.4 else (-1 if ly < -0.4 else 0))
                 now = time.monotonic()
                 if scroll_dir != 0 and (now - last_scroll) >= SCROLL_INTERVAL:
                     ui.write(ecodes.EV_REL, ecodes.REL_WHEEL, -scroll_dir * 2)
-                    ui.syn()
                     last_scroll = now
+                    wrote = True
+
+                if wrote:
+                    ui.syn()
             has_motion = abs(rx) > 0.0 or abs(ry) > 0.0 or abs(ly) > 0.0 or hat_y != 0
             if active_webapp and ui and has_motion:
                 await asyncio.sleep(0.016)
