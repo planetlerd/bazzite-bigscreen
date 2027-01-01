@@ -2,12 +2,14 @@
 Description=Plasma Bigscreen Webapp Gamepad Pointer
 After=graphical-session.target
 PartOf=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
 
 [Service]
 Environment=PYTHONUNBUFFERED=1
 ExecStart=/usr/bin/btv-webapp-pointer.py
 Restart=always
-RestartSec=3
+RestartSec=2
 
 [Install]
 WantedBy=graphical-session.target

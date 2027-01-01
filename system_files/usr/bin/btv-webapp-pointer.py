@@ -24,6 +24,7 @@ UINPUT_CAPS = {
         ecodes.KEY_UP,
         ecodes.KEY_DOWN,
         ecodes.KEY_LEFTALT,
+        ecodes.KEY_BACKSPACE,
     ],
 }
 
@@ -207,25 +208,34 @@ async def handle_gamepad(path: str):
                     ui.write(ecodes.EV_KEY, ecodes.KEY_LEFT, 0)
                     ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTALT, 0)
                     ui.syn()
-                # X / Square -> Spacebar (Play/Pause)
+                # X / Square -> Backspace when OSK is active, else Spacebar (Play/Pause)
                 elif ev.code == ecodes.BTN_WEST and ev.value in (0, 1):
-                    ui.write(ecodes.EV_KEY, ecodes.KEY_SPACE, ev.value)
+                    key = ecodes.KEY_BACKSPACE if is_osk_active() else ecodes.KEY_SPACE
+                    ui.write(ecodes.EV_KEY, key, ev.value)
                     ui.syn()
-                # L1 / LB -> Tab (next form field without reopening OSK)
+                # L1 / LB -> Caret Left when OSK is active, else Tab
                 elif ev.code == ecodes.BTN_TL and ev.value == 1:
-                    ui.write(ecodes.EV_KEY, ecodes.KEY_TAB, 1)
-                    ui.write(ecodes.EV_KEY, ecodes.KEY_TAB, 0)
+                    if is_osk_active():
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_LEFT, 1)
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_LEFT, 0)
+                    else:
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_TAB, 1)
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_TAB, 0)
                     ui.syn()
-                # R1 / RB -> Shift+Tab (previous form field)
+                # R1 / RB -> Caret Right when OSK is active, else Shift+Tab
                 elif ev.code == ecodes.BTN_TR and ev.value == 1:
-                    ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTSHIFT, 1)
-                    ui.write(ecodes.EV_KEY, ecodes.KEY_TAB, 1)
-                    ui.write(ecodes.EV_KEY, ecodes.KEY_TAB, 0)
-                    ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTSHIFT, 0)
+                    if is_osk_active():
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_RIGHT, 1)
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_RIGHT, 0)
+                    else:
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTSHIFT, 1)
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_TAB, 1)
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_TAB, 0)
+                        ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTSHIFT, 0)
                     ui.syn()
 
     async def cursor_tick():
-        nonlocal last_scroll
+        nonlocal last_scroll, rz_pressed, lz_pressed
         while True:
             if not (active_webapp and ui and not is_game_active()):
                 if ui and (rz_pressed or lz_pressed):
@@ -298,3 +308,30 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
+
+# --- btv-supervisor-guard ---
+async def _release_held_inputs(ui) -> None:
+    if not ui:
+        return
+    try:
+        from evdev import ecodes
+        for code in (
+            ecodes.BTN_LEFT,
+            ecodes.BTN_RIGHT,
+            ecodes.KEY_LEFT,
+            ecodes.KEY_RIGHT,
+            ecodes.KEY_BACKSPACE,
+            ecodes.KEY_TAB,
+            ecodes.KEY_LEFTSHIFT,
+        ):
+            try:
+                ui.write(ecodes.EV_KEY, code, 0)
+            except Exception:
+                pass
+        try:
+            ui.syn()
+        except Exception:
+            pass
+    except Exception:
+        pass
