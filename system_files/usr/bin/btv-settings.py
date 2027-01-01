@@ -168,7 +168,7 @@ class BtvSettingsApp(Gtk.Application):
         else:
             self.build_av_view()
         if self.nav_buttons:
-            GLib.idle_add(self.nav_buttons[0].grab_focus)
+            GLib.idle_add(lambda: (self.nav_buttons[0].grab_focus(), False)[1])
 
     def build_themes_view(self):
         self.nav_cols = 3
