@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Apple TV
 Comment=Stream Apple Originals, movies, and live sports
-Exec=/usr/bin/btv-launch-webapp.sh https://apple.com
+Exec=/usr/bin/btv-launch-webapp.sh https://tv.apple.com
 Icon=apple-tv
 Terminal=false
 Type=Application

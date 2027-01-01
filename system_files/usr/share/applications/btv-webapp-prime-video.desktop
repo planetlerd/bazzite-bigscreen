@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Prime Video
 Comment=Stream Amazon Originals, movies, and live sports
-Exec=/usr/bin/btv-launch-webapp.sh https://amazon.com
+Exec=/usr/bin/btv-launch-webapp.sh https://www.primevideo.com
 Icon=prime-video
 Terminal=false
 Type=Application

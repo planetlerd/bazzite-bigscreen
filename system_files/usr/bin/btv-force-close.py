@@ -347,7 +347,15 @@ def try_attach_device(path: str, active_paths: set):
 
         caps = dev.capabilities().get(ecodes.EV_KEY, [])
 
-        if ecodes.BTN_START in caps and ecodes.BTN_SELECT in caps:
+        abs_codes = {c for c, _ in caps.get(ecodes.EV_ABS, [])}
+        name_lower = (dev.name or "").lower()
+        is_sub_iface = name_lower.endswith((" mouse", " keyboard", " consumer control"))
+        if (
+            not is_sub_iface
+            and {ecodes.ABS_X, ecodes.ABS_Y}.issubset(abs_codes)
+            and ecodes.BTN_START in caps
+            and ecodes.BTN_SELECT in caps
+        ):
             dev.close()
             active_paths.add(path)
             log_msg(f"Attached gamepad watcher on {path} ({dev.name})")
