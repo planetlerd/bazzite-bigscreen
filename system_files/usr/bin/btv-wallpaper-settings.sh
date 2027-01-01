@@ -51,8 +51,11 @@ mapfile -t WALLPAPERS < <(collect_wallpapers)
 [ "${#WALLPAPERS[@]}" -gt 0 ] || exit 0
 
 selected=""
+choice_file="$(mktemp /tmp/btv-wallpaper-choice.XXXXXX)"
+trap 'rm -f "$choice_file"' EXIT
+
 if WALLPAPER_LIST="$(printf '%s\n' "${WALLPAPERS[@]}")" CONVERGENCE_DEFAULT="$CONVERGENCE_DEFAULT" \
-  python3 - <<'PY' > /tmp/btv-wallpaper-choice.$$ 2>/dev/null
+  python3 - <<'PY' > "$choice_file" 2>/dev/null
 import os, gi
 
 gi.require_version("Gtk", "4.0")
@@ -162,9 +165,8 @@ if chosen:
     print(chosen[0])
 PY
 then
-  selected=$(cat /tmp/btv-wallpaper-choice.$$)
+  selected=$(cat "$choice_file")
 fi
-rm -f /tmp/btv-wallpaper-choice.$$
 
 if [ -z "$selected" ]; then
   args=("$CONVERGENCE_DEFAULT" "Convergence (Default)" "on")

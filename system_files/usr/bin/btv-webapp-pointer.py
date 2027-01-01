@@ -80,6 +80,24 @@ def normalize_axis(val: int, min_v: int, max_v: int) -> float:
 
 
 
+
+def is_osk_active() -> bool:
+    proc_root = Path("/proc")
+    if not proc_root.exists():
+        return False
+    for pid_dir in proc_root.iterdir():
+        if pid_dir.name.isdigit():
+            try:
+                if (pid_dir / "comm").read_text().strip() in (
+                    "maliit-keyboard",
+                    "plasma-keyboard",
+                    "kwin-virtual-keyboard",
+                ):
+                    return True
+            except OSError:
+                pass
+    return False
+
 def is_game_active() -> bool:
     import subprocess
     try:
