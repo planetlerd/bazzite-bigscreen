@@ -10,6 +10,7 @@ import math
 import time
 import evdev
 from evdev import UInput, ecodes
+from pathlib import Path
 
 # Virtual mouse + navigation keys
 UINPUT_CAPS = {
