@@ -10,7 +10,7 @@ collect_wallpapers() {
     find /usr/share/wallpapers -maxdepth 3 -type f \
       \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.jxl' \) 2>/dev/null \
       | grep -iE 'convergence|bazzite|glass|blue|purple|violet|plasma|dark'
-  } | awk 'NF && !seen[$0]++' | head -n 12
+  } | awk 'NF && !seen[$0]++' | head -n 36
 }
 
 apply_wallpaper_preserve_blur() {
@@ -103,7 +103,7 @@ def on_activate(app):
     outer.set_margin_end(48)
     win.set_child(outer)
 
-    header = Gtk.Label(label="Wallpaper  •  D-Pad / Arrows  •  A / Enter to apply  •  B / Esc to cancel")
+    header = Gtk.Label(label="Wallpaper Settings  •  D-Pad / Arrows  •  A / Enter to apply  •  B / Esc to cancel")
     header.set_xalign(0.0)
     header.add_css_class("btv-title")
     outer.append(header)
@@ -174,7 +174,7 @@ if [ -z "$selected" ]; then
     [ "$p" = "$CONVERGENCE_DEFAULT" ] && continue
     args+=("$p" "$(basename "$p")" "off")
   done
-  selected=$(kdialog --title "bTV Wallpaper" --geometry 960x600 --radiolist "Wallpaper" "${args[@]}" 2>/dev/null) || exit 0
+  selected=$(kdialog --title "Wallpaper Settings" --geometry 960x600 --radiolist "Wallpaper" "${args[@]}" 2>/dev/null) || exit 0
 fi
 
 [ -n "$selected" ] || exit 0
