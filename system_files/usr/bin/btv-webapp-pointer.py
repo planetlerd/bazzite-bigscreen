@@ -97,8 +97,11 @@ async def handle_gamepad(path: str):
     z_info = abs_info.get(ecodes.ABS_Z)
     rz_info = abs_info.get(ecodes.ABS_RZ)
 
+    rz_pressed = False
+    lz_pressed = False
+
     async def read_events():
-        nonlocal rx, ry, ly, hat_y
+        nonlocal rx, ry, ly, hat_y, rz_pressed, lz_pressed
         async for ev in dev.async_read_loop():
             if ev.type == ecodes.EV_ABS:
                 if ev.code == ecodes.ABS_RX and rx_info:
@@ -109,6 +112,28 @@ async def handle_gamepad(path: str):
                     ly = normalize_axis(ev.value, ly_info.min, ly_info.max)
                 elif ev.code == ecodes.ABS_HAT0Y:
                     hat_y = ev.value
+                elif ev.code == ecodes.ABS_RZ and rz_info and active_webapp and ui:
+                    threshold_hi = rz_info.min + (rz_info.max - rz_info.min) * 0.6
+                    threshold_lo = rz_info.min + (rz_info.max - rz_info.min) * 0.3
+                    if ev.value >= threshold_hi and not rz_pressed:
+                        rz_pressed = True
+                        ui.write(ecodes.EV_KEY, ecodes.BTN_LEFT, 1)
+                        ui.syn()
+                    elif ev.value <= threshold_lo and rz_pressed:
+                        rz_pressed = False
+                        ui.write(ecodes.EV_KEY, ecodes.BTN_LEFT, 0)
+                        ui.syn()
+                elif ev.code == ecodes.ABS_Z and z_info and active_webapp and ui:
+                    threshold_hi = z_info.min + (z_info.max - z_info.min) * 0.6
+                    threshold_lo = z_info.min + (z_info.max - z_info.min) * 0.3
+                    if ev.value >= threshold_hi and not lz_pressed:
+                        lz_pressed = True
+                        ui.write(ecodes.EV_KEY, ecodes.BTN_RIGHT, 1)
+                        ui.syn()
+                    elif ev.value <= threshold_lo and lz_pressed:
+                        lz_pressed = False
+                        ui.write(ecodes.EV_KEY, ecodes.BTN_RIGHT, 0)
+                        ui.syn()
                 elif ev.code == ecodes.ABS_HAT0X and active_webapp and ui:
                     if ev.value == -1:
                         ui.write(ecodes.EV_KEY, ecodes.KEY_LEFT, 1)

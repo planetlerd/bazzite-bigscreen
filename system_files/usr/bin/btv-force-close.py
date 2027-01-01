@@ -307,8 +307,8 @@ async def poll_gamepad_path(path: str):
                     await asyncio.sleep(0.015)
                     try:
                         dev = evdev.InputDevice(path)
-                    except OSError:
-                        # Only cancel timers on transient reopen errors; avoid wiping chord state unnecessarily
+                    except OSError as exc:
+                        log_msg(f"Reopen error on {path}: {exc}")
                         cancel_timers()
                         await asyncio.sleep(0.2)
                         break

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-choice=$(kdialog --title "TV Audio & Display" \
-  --menu "Select a living-room setting to adjust:" \
+choice=$(kdialog --title "TV Audio & Display" --geometry 640x360 \
+  --menu "Use D-Pad / Arrows to choose, A / Enter to open, B / Esc to exit.\n\nSelect a living-room setting:" \
   "audio" "Switch Audio Output (TV / AVR / Headphones)" \
   "scale" "Adjust TV UI Scaling (100% / 125% / 150% / 175%)" \
   "hdr"   "Toggle HDR on Primary Display" \
