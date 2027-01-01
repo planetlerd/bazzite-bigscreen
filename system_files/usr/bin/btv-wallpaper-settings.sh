@@ -1,49 +1,180 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-GUIDE=$'bTV Wallpaper Picker\n\nControls: D-Pad / Arrows to move, A / Enter to select, B / Esc to go back.\nDesigned for the purple Bazzite theme with amber selection accents.'
+CONVERGENCE_DEFAULT="/usr/share/wallpapers/convergence.png"
+[ -f "$CONVERGENCE_DEFAULT" ] || CONVERGENCE_DEFAULT="/usr/share/wallpapers/convergence.jxl"
 
-kdialog --title "bTV Wallpaper" --geometry 720x320 --msgbox "$GUIDE" 2>/dev/null || true
-
-mapfile -t candidates < <(
+collect_wallpapers() {
   {
-    find /usr/share/wallpapers -maxdepth 3 -type f \( -iname '*bazzite*' -o -iname '*purple*' -o -iname '*violet*' -o -iname '*glass*' \) 2>/dev/null
-    find /usr/share/wallpapers -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) 2>/dev/null \
-      | grep -iE 'dark|night|nebula|galaxy|space|plasma|breeze' \
-      | head -n 20
-  } | awk '!seen[$0]++' | head -n 12
-)
+    printf '%s\n' "$CONVERGENCE_DEFAULT"
+    find /usr/share/wallpapers -maxdepth 3 -type f \
+      \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.jxl' \) 2>/dev/null \
+      | grep -iE 'convergence|bazzite|glass|blue|purple|violet|plasma|dark'
+  } | awk 'NF && !seen[$0]++' | head -n 12
+}
 
-radio_args=()
-first=1
-for path in "${candidates[@]}"; do
-  [ -f "$path" ] || continue
-  label="$(basename "$(dirname "$path")") — $(basename "$path")"
-  state="off"
-  if [ "$first" -eq 1 ]; then
-    state="on"
-    first=0
+apply_wallpaper_preserve_blur() {
+  local target="$1"
+  [ -f "$target" ] || return 1
+
+  if command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
+    plasma-apply-wallpaperimage "$target" >/dev/null 2>&1 || true
   fi
-  radio_args+=("$path" "$label" "$state")
-done
 
-radio_args+=("__reset__" "Reset to Bazzite Glass Default" "off")
+  python3 - "$target" <<'PY'
+import sys
+from pathlib import Path
 
-selected=$(kdialog --title "bTV Wallpaper" --geometry 780x460 \
-  --radiolist "Choose a wallpaper for Plasma Bigscreen:" "${radio_args[@]}" 2>/dev/null) || exit 0
+target = sys.argv[1]
+cfg = Path.home() / ".config/plasma-org.kde.plasma.desktop-appletsrc"
+if not cfg.exists():
+    raise SystemExit(0)
+
+lines = cfg.read_text().splitlines(keepends=True)
+in_image_group = False
+out = []
+for line in lines:
+    s = line.strip()
+    if s.startswith("[") and s.endswith("]"):
+        in_image_group = ("Wallpaper][org.kde.image" in s)
+        out.append(line)
+        continue
+    if in_image_group and s.startswith("Image="):
+        out.append(f"Image=file://{target}\n")
+        continue
+    out.append(line)
+cfg.write_text("".join(out))
+PY
+}
+
+mapfile -t WALLPAPERS < <(collect_wallpapers)
+[ "${#WALLPAPERS[@]}" -gt 0 ] || exit 0
+
+selected=""
+if WALLPAPER_LIST="$(printf '%s\n' "${WALLPAPERS[@]}")" CONVERGENCE_DEFAULT="$CONVERGENCE_DEFAULT" \
+  python3 - <<'PY' > /tmp/btv-wallpaper-choice.$$ 2>/dev/null
+import os, gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib
+
+items = [p for p in os.environ["WALLPAPER_LIST"].splitlines() if p.strip()]
+default_path = os.environ["CONVERGENCE_DEFAULT"]
+chosen = []
+
+css = b"""
+window.btv-win { background-color: #140b24; }
+label.btv-title { color: #f59e0b; font-size: 26px; font-weight: 700; }
+button.btv-tile {
+    background: #22133d;
+    border: 3px solid #4c2a85;
+    border-radius: 16px;
+    padding: 14px;
+    color: #fafafa;
+}
+button.btv-tile:focus, button.btv-tile:hover {
+    border: 5px solid #f59e0b;
+    background: #2f1954;
+}
+label.btv-caption { color: #fafafa; font-size: 18px; font-weight: 600; }
+"""
+
+def on_activate(app):
+    display = Gdk.Display.get_default()
+    if display:
+        provider = Gtk.CssProvider()
+        provider.load_from_data(css)
+        Gtk.StyleContext.add_provider_for_display(
+            display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+    win = Gtk.ApplicationWindow(application=app, title="bTV Wallpaper")
+    win.add_css_class("btv-win")
+    win.fullscreen()
+
+    outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
+    outer.set_margin_top(36)
+    outer.set_margin_bottom(36)
+    outer.set_margin_start(48)
+    outer.set_margin_end(48)
+    win.set_child(outer)
+
+    header = Gtk.Label(label="Wallpaper  •  D-Pad / Arrows  •  A / Enter to apply  •  B / Esc to cancel")
+    header.set_xalign(0.0)
+    header.add_css_class("btv-title")
+    outer.append(header)
+
+    grid = Gtk.Grid(column_homogeneous=True, row_homogeneous=True, column_spacing=24, row_spacing=24)
+    grid.set_vexpand(True)
+    outer.append(grid)
+
+    cols = 3
+    first_btn = None
+
+    for idx, path in enumerate(items):
+        btn = Gtk.Button()
+        btn.add_css_class("btv-tile")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        try:
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 420, 220, True)
+            tex = Gdk.Texture.new_for_pixbuf(pb)
+            pic = Gtk.Picture.new_for_paintable(tex)
+            pic.set_content_fit(Gtk.ContentFit.CONTAIN)
+            pic.set_vexpand(True)
+            box.append(pic)
+        except Exception:
+            pass
+
+        caption = "Convergence (Default)" if path == default_path else os.path.basename(path)
+        lbl = Gtk.Label(label=caption)
+        lbl.add_css_class("btv-caption")
+        box.append(lbl)
+        btn.set_child(box)
+
+        def on_clicked(_b, p=path):
+            chosen.append(p)
+            app.quit()
+
+        btn.connect("clicked", on_clicked)
+        grid.attach(btn, idx % cols, idx // cols, 1, 1)
+        if first_btn is None:
+            first_btn = btn
+
+    key_ctrl = Gtk.EventControllerKey()
+    def on_key(_ctrl, keyval, _keycode, _state):
+        if keyval in (Gdk.KEY_Escape, Gdk.KEY_BackSpace):
+            app.quit()
+            return True
+        return False
+    key_ctrl.connect("key-pressed", on_key)
+    win.add_controller(key_ctrl)
+
+    win.present()
+    if first_btn is not None:
+        GLib.idle_add(first_btn.grab_focus)
+
+app = Gtk.Application(application_id="org.bazzite.btv.wallpaper")
+app.connect("activate", on_activate)
+app.run([])
+
+if chosen:
+    print(chosen[0])
+PY
+then
+  selected=$(cat /tmp/btv-wallpaper-choice.$$)
+fi
+rm -f /tmp/btv-wallpaper-choice.$$
+
+if [ -z "$selected" ]; then
+  args=("$CONVERGENCE_DEFAULT" "Convergence (Default)" "on")
+  for p in "${WALLPAPERS[@]}"; do
+    [ "$p" = "$CONVERGENCE_DEFAULT" ] && continue
+    args+=("$p" "$(basename "$p")" "off")
+  done
+  selected=$(kdialog --title "bTV Wallpaper" --geometry 960x600 --radiolist "Wallpaper" "${args[@]}" 2>/dev/null) || exit 0
+fi
 
 [ -n "$selected" ] || exit 0
-
-if [ "$selected" = "__reset__" ]; then
-  target="/usr/share/wallpapers/bazzite-glass.png"
-else
-  target="$selected"
-fi
-
-if [ ! -f "$target" ]; then
-  kdialog --title "bTV Wallpaper" --passivepopup "Wallpaper file not found: $target" 4 2>/dev/null || true
-  exit 1
-fi
-
-plasma-apply-wallpaperimage "$target"
-kdialog --title "bTV Wallpaper Updated" --passivepopup "Applied $(basename "$target")" 3 2>/dev/null || true
+apply_wallpaper_preserve_blur "$selected"
+kdialog --passivepopup "Applied $(basename "$selected")" 2 2>/dev/null || true
