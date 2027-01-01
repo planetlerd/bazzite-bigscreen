@@ -51,6 +51,32 @@ IN_ATTRIB = 0x00000004   # Triggered when udev finishes setting ACL/permissions 
 IN_NONBLOCK = 0o4000     # Non-blocking file descriptor flag for asyncio event loop integration
 
 
+def is_primary_gamepad_device(dev) -> bool:
+    name = (dev.name or "").lower()
+    blocked_suffixes = (
+        " mouse",
+        " keyboard",
+        " consumer control",
+        " touchpad",
+        " motion sensors",
+        "imu",
+        " accelerometer",
+        " gyroscope",
+        " headset",
+    )
+    if any(name.endswith(s) or f"{s} " in name for s in blocked_suffixes):
+        return False
+
+    caps = dev.capabilities()
+    keys = set(caps.get(ecodes.EV_KEY, []))
+    abs_codes = {c for c, _ in caps.get(ecodes.EV_ABS, [])}
+
+    has_sticks = {ecodes.ABS_X, ecodes.ABS_Y}.issubset(abs_codes)
+    has_face = ecodes.BTN_SOUTH in keys or ecodes.BTN_A in keys
+    has_chord = ecodes.BTN_START in keys and ecodes.BTN_SELECT in keys
+    return has_sticks and (has_chord or has_face)
+
+
 def log_msg(msg: str):
     """Write diagnostic messages to stderr for journalctl."""
     print(f"[btv-force-close] {msg}", file=sys.stderr, flush=True)
@@ -347,15 +373,7 @@ def try_attach_device(path: str, active_paths: set):
 
         caps = dev.capabilities().get(ecodes.EV_KEY, [])
 
-        abs_codes = {c for c, _ in caps.get(ecodes.EV_ABS, [])}
-        name_lower = (dev.name or "").lower()
-        is_sub_iface = name_lower.endswith((" mouse", " keyboard", " consumer control"))
-        if (
-            not is_sub_iface
-            and {ecodes.ABS_X, ecodes.ABS_Y}.issubset(abs_codes)
-            and ecodes.BTN_START in caps
-            and ecodes.BTN_SELECT in caps
-        ):
+        if is_primary_gamepad_device(dev):
             dev.close()
             active_paths.add(path)
             log_msg(f"Attached gamepad watcher on {path} ({dev.name})")
