@@ -120,7 +120,8 @@ class BtvSettingsApp(Gtk.Application):
             tb = Gtk.Button(label=tab_label)
             tb.add_css_class("btv-tab")
             tb.set_focusable(True)
-            tb.connect("clicked", lambda _b, t=tab_id: self.switch_tab(t))
+            tb.set_size_request(190, 62)
+            tb.connect("clicked", lambda _b, t=tab_id: self.switch_tab(t, focus_zone="tabs"))
             top.append(tb)
             self.tab_buttons[tab_id] = tb
         outer.append(top)
@@ -153,8 +154,10 @@ class BtvSettingsApp(Gtk.Application):
             self.content_area.remove(child)
         self.nav_buttons = []
 
-    def switch_tab(self, tab_id: str):
+    def switch_tab(self, tab_id: str, focus_zone: str = "grid"):
         self.current_tab = tab_id
+        self.focus_zone = focus_zone
+        tab_order = ["themes", "wallpaper", "av"]
         for tid, tb in self.tab_buttons.items():
             if tid == tab_id:
                 tb.add_css_class("active")
@@ -167,7 +170,11 @@ class BtvSettingsApp(Gtk.Application):
             self.build_wallpaper_view()
         else:
             self.build_av_view()
-        if self.nav_buttons:
+        if focus_zone == "tabs":
+            target = self.tab_buttons.get(tab_id)
+            if target is not None:
+                GLib.idle_add(lambda: (target.grab_focus(), False)[1])
+        elif self.nav_buttons:
             GLib.idle_add(lambda: (self.nav_buttons[0].grab_focus(), False)[1])
 
     def build_themes_view(self):
@@ -227,18 +234,25 @@ class BtvSettingsApp(Gtk.Application):
             btn.set_can_target(True)
 
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+            frame = Gtk.Frame()
+            frame.set_size_request(-1, 160)
             try:
-                pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 420, 220, True)
+                pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 480, 270, False)
                 pic = Gtk.Picture.new_for_paintable(Gdk.Texture.new_for_pixbuf(pb))
-                pic.set_content_fit(Gtk.ContentFit.CONTAIN)
+                pic.set_content_fit(Gtk.ContentFit.COVER)
+                pic.set_can_shrink(True)
+                pic.set_hexpand(True)
                 pic.set_vexpand(True)
-                box.append(pic)
+                frame.set_child(pic)
             except Exception:
                 pass
+            box.append(frame)
 
             caption = "Convergence (Default)" if path == CONVERGENCE_DEFAULT else os.path.basename(path)
             lbl = Gtk.Label(label=caption)
             lbl.add_css_class("btv-caption")
+            lbl.set_xalign(0.0)
+            lbl.set_ellipsize(3)
             box.append(lbl)
             btn.set_child(box)
 
@@ -300,11 +314,28 @@ class BtvSettingsApp(Gtk.Application):
             self.quit()
             return True
         if keyval in (Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab, Gdk.KEY_Page_Down):
-            self.switch_tab(tabs[(tabs.index(self.current_tab) + 1) % len(tabs)])
+            self.switch_tab(tabs[(tabs.index(self.current_tab) + 1) % len(tabs)], focus_zone=self.focus_zone)
             return True
         if keyval == Gdk.KEY_Page_Up:
-            self.switch_tab(tabs[(tabs.index(self.current_tab) - 1) % len(tabs)])
+            self.switch_tab(tabs[(tabs.index(self.current_tab) - 1) % len(tabs)], focus_zone=self.focus_zone)
             return True
+        if getattr(self, "focus_zone", "grid") == "tabs":
+            cur_t = tabs.index(self.current_tab)
+            if keyval in (Gdk.KEY_Left, Gdk.KEY_KP_Left):
+                nxt_t = tabs[(cur_t - 1) % len(tabs)]
+                self.switch_tab(nxt_t, focus_zone="tabs")
+                return True
+            if keyval in (Gdk.KEY_Right, Gdk.KEY_KP_Right):
+                nxt_t = tabs[(cur_t + 1) % len(tabs)]
+                self.switch_tab(nxt_t, focus_zone="tabs")
+                return True
+            if keyval in (Gdk.KEY_Down, Gdk.KEY_KP_Down):
+                self.focus_zone = "grid"
+                if self.nav_buttons:
+                    self.nav_buttons[0].grab_focus()
+                return True
+            if keyval in (Gdk.KEY_Up, Gdk.KEY_KP_Up):
+                return True
         if keyval in (Gdk.KEY_Left, Gdk.KEY_KP_Left):
             self.move_focus(-1)
             return True
@@ -312,6 +343,14 @@ class BtvSettingsApp(Gtk.Application):
             self.move_focus(1)
             return True
         if keyval in (Gdk.KEY_Up, Gdk.KEY_KP_Up):
+            focused = self.win.get_focus()
+            cur = next((i for i, b in enumerate(self.nav_buttons) if b is focused), 0)
+            if cur < self.nav_cols:
+                self.focus_zone = "tabs"
+                tb = self.tab_buttons.get(self.current_tab)
+                if tb is not None:
+                    tb.grab_focus()
+                return True
             self.move_focus(-self.nav_cols)
             return True
         if keyval in (Gdk.KEY_Down, Gdk.KEY_KP_Down):

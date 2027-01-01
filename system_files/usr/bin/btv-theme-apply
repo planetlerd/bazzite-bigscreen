@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Apply a bTV theme preset to ~/.config/btv/theme.{json,css} and KDE kdeglobals."""
+"""Apply a bTV theme preset to GTK4 CSS, KDE color scheme, and kdeglobals."""
+import configparser
 import json
 import subprocess
 import sys
@@ -10,19 +11,78 @@ CFG_DIR = Path.home() / ".config" / "btv"
 ACTIVE_JSON = CFG_DIR / "theme.json"
 ACTIVE_CSS = CFG_DIR / "theme.css"
 
+SCHEME_DIR = Path.home() / ".local" / "share" / "color-schemes"
+SCHEME_NAME = "bTVActive"
+SCHEME_FILE = SCHEME_DIR / f"{SCHEME_NAME}.colors"
+BASE_SCHEME = Path("/usr/share/color-schemes/BreezeDark.colors")
+
 
 def hex_to_rgb(h: str) -> tuple[int, int, int]:
     h = h.lstrip("#")
     return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
 
 
+def rgb_csv(rgb: tuple[int, int, int]) -> str:
+    return f"{rgb[0]},{rgb[1]},{rgb[2]}"
+
+
 def kwrite(group: str, key: str, value: str) -> None:
-    cmd = ["kwriteconfig6", "--file", "kdeglobals", "--group", group, "--key", key, value]
-    subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(
+        ["kwriteconfig6", "--file", "kdeglobals", "--group", group, "--key", key, value],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
+def write_plasma_scheme(preset: dict, accent_rgb, on_accent_rgb, canvas_rgb, card_rgb, text_rgb) -> None:
+    SCHEME_DIR.mkdir(parents=True, exist_ok=True)
+    cp = configparser.RawConfigParser()
+    cp.optionxform = str
+    if BASE_SCHEME.exists():
+        cp.read(BASE_SCHEME)
+
+    for section in ("General", "WM", "Colors:Window", "Colors:View", "Colors:Button", "Colors:Selection"):
+        if not cp.has_section(section):
+            cp.add_section(section)
+
+    cp["General"]["Name"] = SCHEME_NAME
+    cp["General"]["ColorScheme"] = SCHEME_NAME
+    cp["General"]["accentActiveColor"] = rgb_csv(accent_rgb)
+    cp["General"]["accentInactiveColor"] = rgb_csv(card_rgb)
+
+    canvas_s = rgb_csv(canvas_rgb)
+    card_s = rgb_csv(card_rgb)
+    text_s = rgb_csv(text_rgb)
+    accent_s = rgb_csv(accent_rgb)
+    on_accent_s = rgb_csv(on_accent_rgb)
+
+    cp["Colors:Window"]["BackgroundNormal"] = canvas_s
+    cp["Colors:Window"]["BackgroundAlternate"] = card_s
+    cp["Colors:Window"]["ForegroundNormal"] = text_s
+    cp["Colors:Window"]["DecorationFocus"] = accent_s
+    cp["Colors:Window"]["DecorationHover"] = accent_s
+
+    cp["Colors:View"]["BackgroundNormal"] = card_s
+    cp["Colors:View"]["BackgroundAlternate"] = canvas_s
+    cp["Colors:View"]["ForegroundNormal"] = text_s
+    cp["Colors:View"]["DecorationFocus"] = accent_s
+    cp["Colors:View"]["DecorationHover"] = accent_s
+
+    cp["Colors:Selection"]["BackgroundNormal"] = accent_s
+    cp["Colors:Selection"]["ForegroundNormal"] = on_accent_s
+
+    cp["WM"]["activeBackground"] = canvas_s
+    cp["WM"]["activeForeground"] = text_s
+    cp["WM"]["inactiveBackground"] = card_s
+    cp["WM"]["inactiveForeground"] = text_s
+
+    with SCHEME_FILE.open("w", encoding="utf-8") as fh:
+        cp.write(fh, space_around_delimiters=False)
 
 
 def main() -> int:
-    data = json.loads(MANIFEST.read_text())
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
     presets = {p["id"]: p for p in data["presets"]}
     target_id = sys.argv[1] if len(sys.argv) > 1 else data["default"]
     preset = presets.get(target_id)
@@ -31,13 +91,15 @@ def main() -> int:
         return 1
 
     CFG_DIR.mkdir(parents=True, exist_ok=True)
-    ACTIVE_JSON.write_text(json.dumps(preset, indent=2) + "\n")
+    ACTIVE_JSON.write_text(json.dumps(preset, indent=2) + "\n", encoding="utf-8")
 
-    ar, ag, ab = hex_to_rgb(preset["accent"])
-    or_, og, ob = hex_to_rgb(preset["on_accent"])
-    cr, cg, cb = hex_to_rgb(preset["canvas"])
-    kr, kg, kb = hex_to_rgb(preset["card"])
-    tr, tg, tb = hex_to_rgb(preset["text"])
+    accent_rgb = hex_to_rgb(preset["accent"])
+    on_accent_rgb = hex_to_rgb(preset["on_accent"])
+    canvas_rgb = hex_to_rgb(preset["canvas"])
+    card_rgb = hex_to_rgb(preset["card"])
+    text_rgb = hex_to_rgb(preset["text"])
+    ar, ag, ab = accent_rgb
+    tr, tg, tb = text_rgb
 
     css = f"""@define-color btv_canvas {preset['canvas']};
 @define-color btv_card {preset['card']};
@@ -61,18 +123,21 @@ label.btv-subtitle {{
 button.btv-tab {{
     background-color: @btv_card;
     color: @btv_text;
-    border: 2px solid transparent;
+    border: 2px solid rgba({tr}, {tg}, {tb}, 0.22);
     border-radius: 12px;
-    padding: 10px 22px;
-    font-size: 18px;
-    font-weight: 600;
+    padding: 14px 28px;
+    min-height: 54px;
+    font-size: 19px;
+    font-weight: 700;
 }}
 button.btv-tab.active {{
     background-color: @btv_accent;
     color: @btv_on_accent;
+    border-color: @btv_accent;
 }}
-button.btv-tab:focus {{
+button.btv-tab:focus, button.btv-tab:hover {{
     border: 3px solid @btv_accent;
+    box-shadow: 0 0 0 3px rgba({ar}, {ag}, {ab}, 0.35);
 }}
 button.btv-tile {{
     background-color: @btv_card;
@@ -92,16 +157,26 @@ label.btv-caption {{
     font-weight: 600;
 }}
 """
-    ACTIVE_CSS.write_text(css)
+    ACTIVE_CSS.write_text(css, encoding="utf-8")
+
+    write_plasma_scheme(preset, accent_rgb, on_accent_rgb, canvas_rgb, card_rgb, text_rgb)
 
     # Update KDE global accent + contrasting selection colors (prevents white-on-white blocks)
-    kwrite("General", "AccentColor", f"{ar},{ag},{ab}")
-    kwrite("Colors:Selection", "BackgroundNormal", f"{ar},{ag},{ab}")
-    kwrite("Colors:Selection", "ForegroundNormal", f"{or_},{og},{ob}")
-    kwrite("Colors:Window", "BackgroundNormal", f"{cr},{cg},{cb}")
-    kwrite("Colors:View", "BackgroundNormal", f"{kr},{kg},{kb}")
-    kwrite("Colors:Window", "ForegroundNormal", f"{tr},{tg},{tb}")
-    kwrite("Colors:View", "ForegroundNormal", f"{tr},{tg},{tb}")
+    kwrite("General", "ColorScheme", SCHEME_NAME)
+    kwrite("General", "AccentColor", rgb_csv(accent_rgb))
+    kwrite("Colors:Selection", "BackgroundNormal", rgb_csv(accent_rgb))
+    kwrite("Colors:Selection", "ForegroundNormal", rgb_csv(on_accent_rgb))
+    kwrite("Colors:Window", "BackgroundNormal", rgb_csv(canvas_rgb))
+    kwrite("Colors:View", "BackgroundNormal", rgb_csv(card_rgb))
+    kwrite("Colors:Window", "ForegroundNormal", rgb_csv(text_rgb))
+    kwrite("Colors:View", "ForegroundNormal", rgb_csv(text_rgb))
+
+    subprocess.run(
+        ["plasma-apply-colorscheme", SCHEME_NAME],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
 
     print(f"Applied theme: {preset['name']} ({preset['id']})")
     return 0
