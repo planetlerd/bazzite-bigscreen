@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=bTV Wallpaper Settings
+Comment=Choose a curated Bazzite/Plasma wallpaper for Bigscreen
+Exec=/usr/bin/btv-wallpaper-settings.sh
+Icon=preferences-desktop-wallpaper
+Terminal=false
+Categories=Settings;System;
+Keywords=btv-wallpaper-settings;wallpaper;background;theme;bazzite;
