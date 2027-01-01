@@ -68,7 +68,7 @@ chosen = []
 
 css = b"""
 window.btv-win { background-color: #140b24; }
-label.btv-title { color: #f59e0b; font-size: 26px; font-weight: 700; }
+label.btv-title { color: #fafafa; font-size: 26px; font-weight: 700; }
 button.btv-tile {
     background: #22133d;
     border: 3px solid #4c2a85;
@@ -77,7 +77,7 @@ button.btv-tile {
     color: #fafafa;
 }
 button.btv-tile:focus, button.btv-tile:hover {
-    border: 5px solid #f59e0b;
+    border: 5px solid #fafafa;
     background: #2f1954;
 }
 label.btv-caption { color: #fafafa; font-size: 18px; font-weight: 600; }

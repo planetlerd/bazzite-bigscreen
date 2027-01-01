@@ -324,10 +324,21 @@ async def poll_gamepad_path(path: str):
                     try:
                         dev = evdev.InputDevice(path)
                     except OSError as exc:
-                        log_msg(f"Reopen error on {path}: {exc}")
-                        cancel_timers()
-                        await asyncio.sleep(0.2)
-                        break
+                        matched = find_matching_gamepad_path(expected_name, expected_phys)
+                        if matched and matched != path:
+                            path = matched
+                            try:
+                                dev = evdev.InputDevice(path)
+                            except OSError as retry_exc:
+                                log_msg(f"Reopen error on {path}: {retry_exc}")
+                                cancel_timers()
+                                await asyncio.sleep(0.2)
+                                break
+                        else:
+                            log_msg(f"Reopen error on {path}: {exc}")
+                            cancel_timers()
+                            await asyncio.sleep(0.2)
+                            break
             except OSError:
                 log_msg(f"Gamepad disconnected or lost read on {path}")
                 reset_chord_state()
