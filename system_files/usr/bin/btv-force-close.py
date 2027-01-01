@@ -275,10 +275,14 @@ async def poll_gamepad_path(path: str):
             force_closed = True
             await force_close_active_window()
 
+    expected_name = None
+    expected_phys = None
     try:
         while True:
             try:
                 dev = evdev.InputDevice(path)
+                expected_name = getattr(dev, 'name', None)
+                expected_phys = getattr(dev, 'phys', None)
             except OSError:
                 # Clear stale chord state if the device node cannot be opened
                 reset_chord_state()
