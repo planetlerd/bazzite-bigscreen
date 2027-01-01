@@ -44,7 +44,15 @@ EOF
 # Ensure native Wayland is active so <video> playback properly inhibits idle dimming
 export MOZ_ENABLE_WAYLAND=1
 
-exec firefox \
+if command -v firefox >/dev/null 2>&1; then
+  exec firefox \
+    --no-remote \
+    --profile "${PROFILE_DIR}" \
+    --class "${APP_CLASS}" \
+    --kiosk "${URL}"
+fi
+
+exec flatpak run --filesystem="${PROFILE_DIR}:rw" org.mozilla.firefox \
   --no-remote \
   --profile "${PROFILE_DIR}" \
   --class "${APP_CLASS}" \
