@@ -212,6 +212,22 @@ async def force_close_active_window():
         log_msg(f"Force-close error for PID {pid}: {exc}")
 
 
+
+def find_matching_gamepad_path(expected_name: str, expected_phys: str | None) -> str | None:
+    for path in sorted(evdev.list_devices()):
+        try:
+            dev = evdev.InputDevice(path)
+        except OSError:
+            continue
+        try:
+            same_phys = bool(expected_phys) and getattr(dev, "phys", None) == expected_phys
+            same_name = dev.name == expected_name
+            if same_phys or same_name:
+                return path
+        finally:
+            dev.close()
+    return None
+
 async def poll_gamepad_path(path: str):
     """
     Monitor a gamepad's evdev node using short open-read-close cycles (every 50ms).
@@ -412,7 +428,13 @@ def try_attach_device(path: str, active_paths: set):
             active_paths.add(path)
             log_msg(f"Attached gamepad watcher on {path} ({dev.name})")
             task = asyncio.create_task(poll_gamepad_path(path))
-            task.add_done_callback(lambda _: active_paths.discard(path))
+            def _on_poll_done(t, p_path=path):
+                active_paths.discard(p_path)
+                if not t.cancelled():
+                    exc = t.exception()
+                    if exc is not None:
+                        log_msg(f"Gamepad poll crashed on {p_path}: {exc}")
+            task.add_done_callback(_on_poll_done)
 
         elif any(k in caps for k in REMOTE_BACK_KEYS):
             active_paths.add(path)

@@ -1,13 +1,13 @@
 [General]
-AccentColor=155,93,229
-LastUsedCustomAccentColor=155,93,229
+AccentColor=245,158,11
+LastUsedCustomAccentColor=245,158,11
 
 [Colors:Selection]
-BackgroundAlternate=124,58,237
-BackgroundNormal=155,93,229
-DecorationFocus=168,85,247
-DecorationHover=192,132,252
-ForegroundActive=252,252,252
-ForegroundInactive=239,240,241
-ForegroundLink=216,180,254
+BackgroundAlternate=217,119,6
+BackgroundNormal=245,158,11
+DecorationFocus=250,250,250
+DecorationHover=250,250,250
+ForegroundActive=24,24,27
+ForegroundInactive=228,228,231
+ForegroundLink=253,224,71
 ForegroundNegative=218,68,83

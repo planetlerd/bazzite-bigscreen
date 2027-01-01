@@ -79,6 +79,39 @@ def normalize_axis(val: int, min_v: int, max_v: int) -> float:
     return sign * (scaled ** 1.6)
 
 
+
+def is_game_active() -> bool:
+    import subprocess
+    try:
+        out = subprocess.check_output(["ps", "-eo", "comm="], text=True, timeout=0.4)
+    except Exception:
+        return False
+    for raw in out.splitlines():
+        comm = raw.strip().lower()
+        if not comm or comm == "oom_reaper":
+            continue
+        if comm in {"reaper", "wine", "wine64-preloader", "wineserver"}:
+            return True
+        if "proton" in comm or comm.endswith(".exe"):
+            return True
+    return False
+
+
+def find_matching_gamepad_path(expected_name: str, expected_phys: str | None) -> str | None:
+    for path in sorted(evdev.list_devices()):
+        try:
+            dev = evdev.InputDevice(path)
+        except OSError:
+            continue
+        try:
+            same_phys = bool(expected_phys) and getattr(dev, "phys", None) == expected_phys
+            same_name = dev.name == expected_name
+            if same_phys or same_name:
+                return path
+        finally:
+            dev.close()
+    return None
+
 async def handle_gamepad(path: str):
     global ui
     rx, ry, ly = 0.0, 0.0, 0.0
@@ -99,9 +132,10 @@ async def handle_gamepad(path: str):
 
     rz_pressed = False
     lz_pressed = False
+    hat_x_last = 0.0
 
     async def read_events():
-        nonlocal rx, ry, ly, hat_y, rz_pressed, lz_pressed
+        nonlocal rx, ry, ly, hat_y, rz_pressed, lz_pressed, hat_x_last
         async for ev in dev.async_read_loop():
             if ev.type == ecodes.EV_ABS:
                 if ev.code == ecodes.ABS_RX and rx_info:
@@ -134,19 +168,18 @@ async def handle_gamepad(path: str):
                         lz_pressed = False
                         ui.write(ecodes.EV_KEY, ecodes.BTN_RIGHT, 0)
                         ui.syn()
-                elif ev.code == ecodes.ABS_HAT0X and active_webapp and ui:
-                    if ev.value == -1:
-                        ui.write(ecodes.EV_KEY, ecodes.KEY_LEFT, 1)
-                        ui.write(ecodes.EV_KEY, ecodes.KEY_LEFT, 0)
-                        ui.syn()
-                    elif ev.value == 1:
-                        ui.write(ecodes.EV_KEY, ecodes.KEY_RIGHT, 1)
-                        ui.write(ecodes.EV_KEY, ecodes.KEY_RIGHT, 0)
+                elif ev.code == ecodes.ABS_HAT0X and active_webapp and ui and not is_game_active():
+                    now_hx = time.monotonic()
+                    if ev.value in (-1, 1) and (now_hx - hat_x_last) >= 0.14:
+                        hat_x_last = now_hx
+                        key = ecodes.KEY_LEFT if ev.value == -1 else ecodes.KEY_RIGHT
+                        ui.write(ecodes.EV_KEY, key, 1)
+                        ui.write(ecodes.EV_KEY, key, 0)
                         ui.syn()
 
             elif ev.type == ecodes.EV_KEY and active_webapp and ui:
                 # A / Cross -> Left Click
-                if ev.code in (ecodes.BTN_SOUTH, ecodes.BTN_TR) and ev.value in (0, 1):
+                if ev.code == ecodes.BTN_SOUTH and ev.value in (0, 1):
                     ui.write(ecodes.EV_KEY, ecodes.BTN_LEFT, ev.value)
                     ui.syn()
                 # B / Circle -> Browser Back (Alt + Left)
@@ -160,11 +193,32 @@ async def handle_gamepad(path: str):
                 elif ev.code == ecodes.BTN_WEST and ev.value in (0, 1):
                     ui.write(ecodes.EV_KEY, ecodes.KEY_SPACE, ev.value)
                     ui.syn()
+                # L1 / LB -> Tab (next form field without reopening OSK)
+                elif ev.code == ecodes.BTN_TL and ev.value == 1:
+                    ui.write(ecodes.EV_KEY, ecodes.KEY_TAB, 1)
+                    ui.write(ecodes.EV_KEY, ecodes.KEY_TAB, 0)
+                    ui.syn()
+                # R1 / RB -> Shift+Tab (previous form field)
+                elif ev.code == ecodes.BTN_TR and ev.value == 1:
+                    ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTSHIFT, 1)
+                    ui.write(ecodes.EV_KEY, ecodes.KEY_TAB, 1)
+                    ui.write(ecodes.EV_KEY, ecodes.KEY_TAB, 0)
+                    ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTSHIFT, 0)
+                    ui.syn()
 
     async def cursor_tick():
         nonlocal last_scroll
         while True:
-            if active_webapp and ui:
+            if not (active_webapp and ui and not is_game_active()):
+                if ui and (rz_pressed or lz_pressed):
+                    if rz_pressed:
+                        ui.write(ecodes.EV_KEY, ecodes.BTN_LEFT, 0)
+                        rz_pressed = False
+                    if lz_pressed:
+                        ui.write(ecodes.EV_KEY, ecodes.BTN_RIGHT, 0)
+                        lz_pressed = False
+                    ui.syn()
+            if active_webapp and ui and not is_game_active():
                 dx = int(round(rx * MAX_CURSOR_SPEED))
                 dy = int(round(ry * MAX_CURSOR_SPEED))
                 wrote = False
