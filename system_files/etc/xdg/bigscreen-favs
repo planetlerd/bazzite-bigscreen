@@ -154,20 +154,10 @@ storageId=btv-steam.desktop
 
 [Favs][15]
 categories=Settings
-comment=Switch HDMI audio output, UI scaling, and HDR
-desktopPath=/usr/share/applications/btv-av-settings.desktop
-entryPath=/usr/bin/btv-av-settings.sh
-icon=preferences-desktop-display
-name=TV Audio & Display
+comment=Themes, wallpapers, and audio/video settings for Bigscreen
+desktopPath=/usr/share/applications/btv-settings.desktop
+entryPath=/usr/bin/btv-settings.py
+icon=preferences-system
+name=bTV Settings
 startupNotify=false
-storageId=btv-av-settings.desktop
-
-[Favs][16]
-categories=Settings
-comment=Choose a curated Bazzite/Plasma wallpaper for Bigscreen
-desktopPath=/usr/share/applications/btv-wallpaper-settings.desktop
-entryPath=/usr/bin/btv-wallpaper-settings.sh
-icon=preferences-desktop-wallpaper
-name=Wallpaper Settings
-startupNotify=false
-storageId=btv-wallpaper-settings.desktop
+storageId=btv-settings.desktop

@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Apply a bTV theme preset to ~/.config/btv/theme.{json,css} and KDE kdeglobals."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+MANIFEST = Path("/usr/share/btv/themes.json")
+CFG_DIR = Path.home() / ".config" / "btv"
+ACTIVE_JSON = CFG_DIR / "theme.json"
+ACTIVE_CSS = CFG_DIR / "theme.css"
+
+
+def hex_to_rgb(h: str) -> tuple[int, int, int]:
+    h = h.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def kwrite(group: str, key: str, value: str) -> None:
+    cmd = ["kwriteconfig6", "--file", "kdeglobals", "--group", group, "--key", key, value]
+    subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def main() -> int:
+    data = json.loads(MANIFEST.read_text())
+    presets = {p["id"]: p for p in data["presets"]}
+    target_id = sys.argv[1] if len(sys.argv) > 1 else data["default"]
+    preset = presets.get(target_id)
+    if not preset:
+        print(f"Unknown theme preset: {target_id}", file=sys.stderr)
+        return 1
+
+    CFG_DIR.mkdir(parents=True, exist_ok=True)
+    ACTIVE_JSON.write_text(json.dumps(preset, indent=2) + "\n")
+
+    ar, ag, ab = hex_to_rgb(preset["accent"])
+    or_, og, ob = hex_to_rgb(preset["on_accent"])
+    cr, cg, cb = hex_to_rgb(preset["canvas"])
+    kr, kg, kb = hex_to_rgb(preset["card"])
+    tr, tg, tb = hex_to_rgb(preset["text"])
+
+    css = f"""@define-color btv_canvas {preset['canvas']};
+@define-color btv_card {preset['card']};
+@define-color btv_text {preset['text']};
+@define-color btv_accent {preset['accent']};
+@define-color btv_on_accent {preset['on_accent']};
+
+window.btv-win {{
+    background-color: @btv_canvas;
+    color: @btv_text;
+}}
+label.btv-title {{
+    color: @btv_text;
+    font-size: 26px;
+    font-weight: 700;
+}}
+label.btv-subtitle {{
+    color: rgba({tr}, {tg}, {tb}, 0.72);
+    font-size: 16px;
+}}
+button.btv-tab {{
+    background-color: @btv_card;
+    color: @btv_text;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 10px 22px;
+    font-size: 18px;
+    font-weight: 600;
+}}
+button.btv-tab.active {{
+    background-color: @btv_accent;
+    color: @btv_on_accent;
+}}
+button.btv-tab:focus {{
+    border: 3px solid @btv_accent;
+}}
+button.btv-tile {{
+    background-color: @btv_card;
+    color: @btv_text;
+    border: 3px solid transparent;
+    border-radius: 16px;
+    padding: 14px;
+}}
+button.btv-tile:focus, button.btv-tile:hover {{
+    background-color: rgba({ar}, {ag}, {ab}, 0.16);
+    border: 3px solid @btv_accent;
+    color: @btv_text;
+}}
+label.btv-caption {{
+    color: @btv_text;
+    font-size: 18px;
+    font-weight: 600;
+}}
+"""
+    ACTIVE_CSS.write_text(css)
+
+    # Update KDE global accent + contrasting selection colors (prevents white-on-white blocks)
+    kwrite("General", "AccentColor", f"{ar},{ag},{ab}")
+    kwrite("Colors:Selection", "BackgroundNormal", f"{ar},{ag},{ab}")
+    kwrite("Colors:Selection", "ForegroundNormal", f"{or_},{og},{ob}")
+    kwrite("Colors:Window", "BackgroundNormal", f"{cr},{cg},{cb}")
+    kwrite("Colors:View", "BackgroundNormal", f"{kr},{kg},{kb}")
+    kwrite("Colors:Window", "ForegroundNormal", f"{tr},{tg},{tb}")
+    kwrite("Colors:View", "ForegroundNormal", f"{tr},{tg},{tb}")
+
+    print(f"Applied theme: {preset['name']} ({preset['id']})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
